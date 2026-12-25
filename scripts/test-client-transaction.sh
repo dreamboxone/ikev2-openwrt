@@ -35,6 +35,7 @@ case "$command" in
 			ikev2-manager.globals|ikev2-manager.server|ikev2-manager.client|ikev2-manager.dns)
 				exit 0
 				;;
+			ikev2-manager.globals.schema_version) printf '%s\n' 3 ;;
 			ikev2-manager.globals.configured) printf '%s\n' 0 ;;
 			ikev2-manager.client.enabled) printf '%s\n' 1 ;;
 			ikev2-manager.client.remote_address) printf '%s\n' vpn.example.test ;;
@@ -43,9 +44,9 @@ case "$command" in
 			ikev2-manager.client.dpd) printf '%s\n' 30 ;;
 			ikev2-manager.client.mtu) printf '%s\n' 1400 ;;
 			ikev2-manager.client.reconnect_cooldown) printf '%s\n' 15 ;;
-			ikev2-manager.client.tunnel_dns_provider) printf '%s\n' google ;;
-			ikev2-manager.client.tunnel_dns_upstream) printf '%s\n' 'https://dns.google/dns-query https://dns.cloudflare.com/dns-query' ;;
-			ikev2-manager.client.tunnel_dns_bootstrap) printf '%s\n' '8.8.8.8:53 8.8.4.4:53 1.1.1.1:53 1.0.0.1:53' ;;
+			ikev2-manager.client.tunnel_dns_provider) printf '%s\n' cloudflare ;;
+			ikev2-manager.client.tunnel_dns_upstream) printf '%s\n' 'https://cloudflare-dns.com/dns-query' ;;
+			ikev2-manager.client.tunnel_dns_bootstrap) printf '%s\n' '1.1.1.1:53 1.0.0.1:53' ;;
 			ikev2-manager.client.custom_config) printf '%s\n' "$TEST_CUSTOM_MODE" ;;
 			*) exit 1 ;;
 		esac
@@ -59,7 +60,7 @@ case "$command" in
 			count="$(cat "$TEST_COMMIT_COUNT" 2>/dev/null || echo 0)"
 			count=$((count + 1))
 			printf '%s\n' "$count" >"$TEST_COMMIT_COUNT"
-			if [ "$count" -ge 2 ]; then
+			if [ "$count" -ge 1 ]; then
 				printf '%s\n' CORRUPTED >"$TEST_CONFIG_DIR/ikev2-manager"
 				exit 1
 			fi
@@ -93,9 +94,9 @@ office-user
 1400
 office-password
 15
-google
-https://dns.google/dns-query https://dns.cloudflare.com/dns-query
-8.8.8.8:53 8.8.4.4:53 1.1.1.1:53 1.0.0.1:53
+cloudflare
+https://cloudflare-dns.com/dns-query
+1.1.1.1:53 1.0.0.1:53
 EOF
 }
 
@@ -170,6 +171,24 @@ cmp -s "$tmp/20-proxy-out.conf.before" "$tmp/root/etc/swanctl/conf.d/20-proxy-ou
 cmp -s "$tmp/90-proxy-out-secret.conf.before" "$tmp/root/etc/swanctl/conf.d/90-proxy-out-secret.conf"
 rm -f "$tmp/fail-commit" "$tmp/commit-count"
 
+mkdir -p "$tmp/root/etc/swanctl/x509" "$tmp/root/etc/swanctl/private"
+for role in old new; do
+	openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes \
+		-days 1 -subj "/CN=$role" -keyout "$tmp/$role.key" \
+		-out "$tmp/$role.crt" >/dev/null 2>&1
+done
+cp "$tmp/old.crt" "$tmp/root/etc/swanctl/x509/ikev2-client.pem"
+cp "$tmp/old.key" "$tmp/root/etc/swanctl/private/ikev2-client.key"
+write_input
+printf 'pubkey\n%s\n%s\n' "$tmp/new.crt" "$tmp/new.key" >>"$tmp/client.in"
+if TEST_CUSTOM_MODE=1 run_manager client-input >"$tmp/out" 2>"$tmp/err"; then
+	printf 'rejected certificate profile unexpectedly succeeded\n' >&2
+	exit 1
+fi
+grep -Fq 'Outbound custom configuration is missing' "$tmp/err"
+cmp -s "$tmp/old.crt" "$tmp/root/etc/swanctl/x509/ikev2-client.pem"
+cmp -s "$tmp/old.key" "$tmp/root/etc/swanctl/private/ikev2-client.key"
+
 for invalid_host in bad_host 999.999.999.999 host..example.test -vpn.example.test; do
 	write_input "$invalid_host" vpn.example.test
 	: >"$tmp/uci.log"
@@ -228,9 +247,9 @@ printf '%s\n' "$client_state" | grep -Fxq 'interface_present=1'
 printf '%s\n' "$client_state" | grep -Fxq 'interface_bytes_in=123456'
 printf '%s\n' "$client_state" | grep -Fxq 'interface_bytes_out=654321'
 
-grep -Fq "var trafficCard = liveCard(_('Current SA traffic'));" \
+grep -Fq "var trafficCard = liveCard(_('Current session'));" \
 	"$root/luci-ikev2-manager/client.js"
-grep -Fq "var accumulatedTrafficCard = liveCard(_('Accumulated tunnel traffic'));" \
+grep -Fq "var accumulatedTrafficCard = liveCard(_('Total tunnel traffic'));" \
 	"$root/luci-ikev2-manager/client.js"
 grep -Fq "_('Counter age: %s').format(common.formatDuration(child['install-time']))" \
 	"$root/luci-ikev2-manager/client.js"

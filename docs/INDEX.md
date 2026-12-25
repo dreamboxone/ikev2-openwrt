@@ -11,7 +11,7 @@ Each entry is `line  name  - purpose`, where the purpose is the first line of
 the comment above the function. Files under 300 lines are omitted: reading
 those whole is cheap enough.
 
-## ikev2-manager-runtime/ikev2-device-routing.sh - 664 lines
+## ikev2-manager-runtime/ikev2-device-routing.sh - 660 lines
 
 15  runtime_exists
 19  runtime_owned
@@ -24,24 +24,24 @@ those whole is cheap enough.
 91  network_device
 103  default_route_devices
 119  collect_policy_ifaces
-172  runtime_matches
-244  policy_runtime_matches
-306  valid_desync_mark
-312  zapret_desync_config
-324  set_elements
-330  write_set
-342  ifname_elements
-348  write_ifname_set
-360  write_dpi_rules
-380  write_route_rules
-392  fakeip_policy_enabled
-397  write_fakeip_rules
-415  sync_runtime
-568  check_runtime
-601  stats_runtime
-623  dns_malformed_stats
+168  runtime_matches
+240  policy_runtime_matches
+302  valid_desync_mark
+308  zapret_desync_config
+320  set_elements
+326  write_set
+338  ifname_elements
+344  write_ifname_set
+356  write_dpi_rules
+376  write_route_rules
+388  fakeip_policy_enabled
+393  write_fakeip_rules
+411  sync_runtime
+564  check_runtime
+597  stats_runtime
+619  dns_malformed_stats
 
-## ikev2-manager-runtime/ikev2-domain-router.sh - 1695 lines
+## ikev2-manager-runtime/ikev2-domain-router.sh - 1648 lines
 
 36  die
 41  getv
@@ -57,276 +57,191 @@ those whole is cheap enough.
 189  dns_segment_rule_blocks
 215  network_cidrs
 227  covered_sources
-258  excluded_sources
-262  upstream_dns
-296  valid_dns_name
-308  parse_tunnel_doh
-325  tunnel_dns_endpoints
-330  tunnel_dns_bootstrap
-335  validate_tunnel_dns
-356  selected_tunnel_dns
-372  selected_tunnel_bootstrap
-388  save_tunnel_dns_state
-409  local_devices
-426  render_ruleset
-450  render_config
-729  check_config
-735  backup_generated
-742  restore_generated
-754  snapshot_generated
-769  restore_generated_snapshot
-785  routing_slot_available
-804  nft_slot_available
-813  delete_local_tproxy_route
-821  nft_stop
-833  listener_ready
-837  nft_runtime_ready
-857  nft_start
-911  set_tunnel_resolve  - Opt-in: resolve ordinary names through the tunnel-bound resolver instead of
-932  set_router_traffic
-951  set_log_level
-971  resolver_diagnostic_inner
-999  resolver_diagnostic
-1011  save_dnsmasq
-1023  clear_dnsmasq_snapshot
-1030  use_fakeip_dns
-1040  restore_dnsmasq
-1053  is_fakeip
-1057  lookup_address
-1063  selected_test_domain
-1068  wait_for_dns
-1080  validate_dns_server
-1095  runtime_healthy
-1109  wait_for_query
-1121  repair_runtime
-1146  ensure_runtime
-1154  bounded_nslookup
-1239  probe_tunnel_dns
-1256  probe_tunnel_data_plane
-1268  rendered_tunnel_dns
-1279  tunnel_dns_check
-1362  prepare
-1368  refresh
-1401  refresh_rules
-1462  adopt_upstream
-1485  activate
-1538  deactivate
-1555  pause_routing  - Pause differs from deactivate: deactivate switches the engine to nftset and
-1566  resume_routing
-1598  fallback
-1609  run_async
-1622  schedule
-1638  status
+248  excluded_sources
+252  upstream_dns
+286  valid_dns_name
+298  parse_tunnel_doh
+315  tunnel_dns_endpoints
+319  tunnel_dns_bootstrap
+323  validate_tunnel_dns
+344  selected_tunnel_dns
+360  selected_tunnel_bootstrap
+376  save_tunnel_dns_state
+397  local_devices
+413  render_ruleset
+448  render_config
+727  check_config
+733  backup_generated
+740  restore_generated
+752  snapshot_generated
+767  restore_generated_snapshot
+783  routing_slot_available
+802  nft_slot_available
+811  delete_local_tproxy_route
+819  nft_stop
+831  listener_ready
+835  nft_runtime_ready
+855  nft_start
+909  set_tunnel_resolve  - Opt-in: resolve ordinary names through the tunnel-bound resolver instead of
+930  set_router_traffic
+949  set_log_level
+969  resolver_diagnostic_inner
+997  resolver_diagnostic
+1009  save_dnsmasq
+1021  clear_dnsmasq_snapshot
+1028  use_fakeip_dns
+1038  restore_dnsmasq
+1051  is_fakeip
+1055  lookup_address
+1061  selected_test_domain
+1066  wait_for_dns
+1078  validate_dns_server
+1097  runtime_healthy
+1111  wait_for_query
+1123  repair_runtime
+1148  ensure_runtime
+1156  bounded_nslookup
+1241  probe_tunnel_dns
+1258  rendered_tunnel_dns
+1269  tunnel_dns_check
+1309  prepare
+1315  refresh
+1348  refresh_rules
+1409  adopt_upstream
+1432  activate
+1485  deactivate
+1502  pause_routing  - Pause differs from deactivate: deactivate switches the engine to nftset and
+1513  resume_routing
+1551  fallback
+1562  run_async
+1575  schedule
+1591  status
 
-## ikev2-manager-runtime/ikev2-health.sh - 300 lines
-
-34  has_proxy4
-38  tunnel_probe
-51  probe_due
-58  probe_failures
-64  save_probe
-72  periodic_due
-81  mark_periodic
-86  domain_set_name
-96  dump_pbr_set  - Persist the PBR domain set so pbr.user.ikev2out can restore it after a
-111  dump_pbr_sets
-116  persist_pbr_sets
-131  service_cidr_policy_healthy
-138  ensure_discord_voice_policy
-145  ensure_device_routing_policy
-161  health_cleanup
-
-## ikev2-manager-runtime/ikev2-iran-direct.sh - 345 lines
-
-27  enabled
-28  count
-29  status
-36  fetch
-47  validate_cidrs  - Shared by the downloaded list and the editable one, so an operator entry can
-73  prepare
-102  merge_extra  - The editable list holds both kinds of entry, one per line. It is validated
-148  sync_pbr
-164  apply
-170  update
-206  disable
-214  state_value
-215  numeric
-216  state_set
-228  refresh_due  - Whether the scheduled refresh should run now. Never while the feature is off,
-248  scheduled_update
-257  write_action_status
-262  schedule
-273  run_async
-291  write_extra  - The page stages its text under a fixed prefix and passes the token, so the ACL
-318  check_lists
-
-## ikev2-manager-runtime/ikev2-manager-system.sh - 4011 lines
+## ikev2-manager-runtime/ikev2-manager-system.sh - 3712 lines
 
 11  uci
-26  die
-31  input_file_for
-40  getv
-44  get_list
-48  valid_name
-53  normalize_list
-57  list_without
-70  valid_port_list
-85  defaultv
-90  valid_name_list
-101  set_list
-111  add_list_unique
-123  domain_file_has_entries
-127  delete_prefixed_sections
-138  delete_sections
-149  firewall_check_strict  - fw4 can return success while dropping a section with invalid options. Treat
-164  sync_device_runtime
-173  reconcile_upgrade_runtime  - Package upgrades must repair the DNS policy without restarting PBR, WAN,
-212  sanitize
-216  network_device
-228  gateway_network
-235  zone_exists
-241  zone_name_count
-253  managed_zone_name_available
-266  validate_server_zone_names
-280  port_range_contains
-294  upnp_port_action
-311  upnp_ikev2_check
-334  compatibility_checks
-493  preflight
-501  sing_box_fakeip_safe
-505  validate_runtime_config
-544  doctor_dns_segments_status
-565  doctor
-793  doctor_ui_cache_invalidate
-797  doctor_ui_report
-820  strongswan_security_check
-834  runtime_packages
-879  strongswan_cohort_version
-902  runtime_install_arguments  - Preserve an already installed strongSwan build as one versioned cohort.
-926  verify_install_plan
-941  cleanup_dnsmasq_transaction
-961  deps_status
-972  rollback_dependency_install
-982  run_install_deps  - Heavy installer body. Runs detached (see install_deps) and reports progress
-1235  install_deps
-1251  run_remove_deps  - Restore only packages recorded as application-owned at installation time,
-1318  reset_application_state
-1357  remove_deps
-1371  sync_network
-1380  sync_firewall
-1444  sync_inbound_access
-1534  sync_inbound_user_policy
-1566  sync_pbr
-1678  ensure_dns_section
-1693  wan_dns_fallbacks
-1707  dns_wan_reachable_fallbacks
-1744  dns_group_answers  - The ordinary health query cannot verify a fallback group, because the primary
-1785  dns_runtime_timeout
-1805  dns_protocol_for_upstream
-1818  valid_dns_ipv4
-1829  valid_dns_hostname
-1845  valid_dns_authority
-1863  valid_dns_endpoint
-1896  valid_dns_endpoint_any
-1902  valid_dns_endpoint_list_any
-1910  valid_dns_bootstrap_endpoint
-1927  valid_dns_bootstrap_literal  - An encrypted bootstrap entry must not need a resolver of its own, so only a
-1951  valid_dns_bootstrap_list
-1960  dns_segment_sections
-1965  valid_dns_suffix_list
-1977  normalize_dns_suffix_list
-1990  dns_suffixes_overlap
-1999  validate_dns_segments
-2039  dns_combined_upstreams
-2047  dnsmasq_combined_servers
-2064  set_uci_list
-2075  dns_service_state
-2100  restore_dns_segment_service_state
-2129  save_dns_state
-2147  repair_dns_original_snapshot
-2223  restore_dns_state
-2258  ensure_dns_original
-2273  rollback_dns_transaction
-2305  abort_dns_transaction
-2313  dns_query_ok
-2333  dns_wan_restart_segments
-2337  dns_wan_restart_proxy
-2341  dns_wan_fallback_refresh
-2405  dns_segments_check
-2478  dns_show
-2540  dns_segment_effective_fallback  - What a segment actually falls back to. An empty segment fallback inherits the
-2560  dns_segments_show
-2576  next_dns_segment_port
-2589  apply_saved_dns
-2596  dns_segment_update
-2663  dns_segment_input
-2676  dns_apply
-2875  dns_set_async
-2907  backup_uci_state
-2942  restore_uci_state
-2998  pbr_restart_checked
-3019  site_link_active  - Cross-package ownership contract. Site Link keeps its last successfully
-3028  site_link_source_active
-3033  site_link_exit_active
-3041  deps_shared_dnsmasq_required  - dependency-state.sh calls this optional hook before restoring the previous
-3049  deps_shared_package_required  - Do not ask the package solver to remove a runtime that an applied Site Link
-3058  reload_pbr_for_site_link
-3076  routing_paused
-3082  pbr_reload_awaiting  - Wait for PBR to come back with the Manager policy in the state we just asked
-3107  pause_routing_impl  - Pause is the reversible alternative to removing managed mode. Nothing is
-3141  undo_routing_pause  - Best-effort return to the running state after a failed pause. It repeats the
-3157  resume_routing_impl
-3177  remove_managed
-3278  apply_system_inner
-3318  apply_system
-3332  disable_managed
-3349  apply_server_runtime  - Narrow runtime apply for Inbound Server saves. Most server edits only need a
-3383  apply_server_runtime_transaction
-3398  show_config
-3432  persist_base_config
-3452  base_config_matches
-3463  disabled_runtime_absent
-3475  set_config
-3567  zone_for_network
-3580  coverage_add
-3611  coverage_remove
-3648  run_action
-
-## ikev2-manager-runtime/ikev2-user-policy.sh - 765 lines
-
-38  uci
-42  runtime_exists
-46  runtime_owned
-51  stop_runtime
-62  acquire_sync_lock
-73  release_sync_lock
-77  run_locked
-89  valid_user
-94  valid_ipv4
-105  valid_ipv4_target
-117  valid_target_list
-126  valid_port_list
-141  valid_device
-150  sort_unique_in_place  - BusyBox sort has no -o: it would silently leave the file untouched and print
-156  normalize_list
-160  policy_section
-164  policy_value
-178  user_exists
-183  network_device
-195  collect_lan_devices
-216  lan_access_configured
-228  collect_sessions
-272  pbr_mark_rule
-282  mark_values
-297  set_elements
-303  write_address_set
-316  write_device_set
-331  resolve_access
-605  check_runtime
-628  capture_inbound_sas
-650  monitor_source
-658  run_event_source
-666  watch_runtime
+25  die
+30  input_file_for
+39  getv
+43  get_list
+47  valid_name
+52  normalize_list
+56  list_without
+69  valid_port_list
+84  defaultv
+89  valid_name_list
+100  set_list
+110  add_list_unique
+122  domain_file_has_entries
+126  delete_prefixed_sections
+137  delete_sections
+148  firewall_check_strict  - fw4 can return success while dropping a section with invalid options. Treat
+163  sync_device_runtime
+172  reconcile_upgrade_runtime  - Package upgrades repair DNS and the bundled Iran policy without restarting
+214  sanitize
+218  network_device
+231  zone_exists
+237  zone_name_count
+249  managed_zone_name_available
+263  port_range_contains
+277  upnp_port_action
+294  upnp_ikev2_check
+317  compatibility_checks
+476  preflight
+484  sing_box_fakeip_safe
+488  validate_runtime_config
+519  doctor_dns_segments_status
+540  doctor
+758  doctor_ui_cache_invalidate
+762  doctor_ui_report
+785  strongswan_security_check
+795  runtime_packages
+837  strongswan_cohort_version
+860  runtime_install_arguments  - Preserve an already installed strongSwan build as one versioned cohort.
+884  verify_install_plan
+899  cleanup_dnsmasq_transaction
+919  deps_status
+930  rollback_dependency_install
+940  run_install_deps  - Heavy installer body. Runs detached (see install_deps) and reports progress
+1193  install_deps
+1209  run_remove_deps  - Restore only packages recorded as application-owned at installation time,
+1276  reset_application_state
+1315  remove_deps
+1329  sync_network
+1338  sync_firewall
+1363  sync_pbr
+1468  ensure_dns_section
+1483  wan_dns_fallbacks
+1497  dns_wan_reachable_fallbacks
+1534  dns_group_answers  - The ordinary health query cannot verify a fallback group, because the primary
+1575  dns_runtime_timeout
+1595  dns_protocol_for_upstream
+1608  valid_dns_ipv4
+1619  valid_dns_hostname
+1635  valid_dns_authority
+1653  valid_dns_endpoint
+1686  valid_dns_endpoint_any
+1692  valid_dns_endpoint_list_any
+1700  valid_dns_bootstrap_endpoint
+1717  valid_dns_bootstrap_literal  - An encrypted bootstrap entry must not need a resolver of its own, so only a
+1741  valid_dns_bootstrap_list
+1750  dns_segment_sections
+1755  valid_dns_suffix_list
+1767  normalize_dns_suffix_list
+1780  dns_suffixes_overlap
+1789  validate_dns_segments
+1829  dns_combined_upstreams
+1837  dnsmasq_combined_servers
+1854  set_uci_list
+1865  dns_service_state
+1890  restore_dns_segment_service_state
+1919  save_dns_state
+1937  repair_dns_original_snapshot
+2013  restore_dns_state
+2048  ensure_dns_original
+2063  rollback_dns_transaction
+2095  abort_dns_transaction
+2103  dns_query_ok
+2123  dns_wan_restart_segments
+2127  dns_wan_restart_proxy
+2131  dns_wan_fallback_refresh
+2195  dns_segments_check
+2268  dns_show
+2330  dns_segment_effective_fallback  - What a segment actually falls back to. An empty segment fallback inherits the
+2350  dns_segments_show
+2366  next_dns_segment_port
+2379  apply_saved_dns
+2386  dns_segment_update
+2453  dns_segment_input
+2466  dns_apply
+2665  dns_set_async
+2697  backup_uci_state
+2732  restore_uci_state
+2787  pbr_restart_checked
+2808  site_link_active  - Cross-package ownership contract. Site Link keeps its last successfully
+2817  site_link_source_active
+2822  site_link_exit_active
+2830  deps_shared_dnsmasq_required  - dependency-state.sh calls this optional hook before restoring the previous
+2838  deps_shared_package_required  - Do not ask the package solver to remove a runtime that an applied Site Link
+2847  reload_pbr_for_site_link
+2865  routing_paused
+2871  pbr_reload_awaiting  - Wait for PBR to come back with the Manager policy in the state we just asked
+2896  pause_routing_impl  - Pause is the reversible alternative to removing managed mode. Nothing is
+2930  undo_routing_pause  - Best-effort return to the running state after a failed pause. It repeats the
+2946  resume_routing_impl
+2966  remove_managed
+3058  apply_system_inner
+3097  apply_system
+3111  disable_managed
+3124  show_config
+3157  persist_base_config
+3177  base_config_matches
+3188  disabled_runtime_absent
+3200  set_config
+3292  zone_for_network
+3305  coverage_add
+3336  coverage_remove
+3373  run_action
 
 ## ikev2-manager-runtime/lib/package-manager.sh - 319 lines
 
@@ -406,7 +321,7 @@ those whole is cheap enough.
 1165  print_sources  - One record per selected service describing where its domains and networks
 1209  run_scheduled
 
-## luci-ikev2-domains/editor.js - 1306 lines
+## luci-ikev2-domains/editor.js - 1246 lines
 
 23  normalizeDomains
 58  normalizeAddresses
@@ -422,26 +337,26 @@ those whole is cheap enough.
 293  pollDomainRouter
 311  pollResolverDiagnostic
 450  updatePolicyStatus
-626  updateEngineState
-732  serviceEditorVisible
-736  confirmDiscardServiceChanges
-741  setServiceControlsBusy
-760  runPageAction
-769  runServiceAction
-784  recordById
-791  renderCatalog
-803  refreshServicePicker
-823  refreshServiceRecords
-831  showServiceEditor
-856  openService
-880  requestService
-898  serviceMeta
-905  reconcileServiceRecord
-928  runServiceOperation
-1163  sourceStamp
-1167  describeSourceList
-1204  renderSourcesBody
-1236  buildSourcesSection
+609  updateEngineState
+715  serviceEditorVisible
+719  confirmDiscardServiceChanges
+724  setServiceControlsBusy
+743  runPageAction
+752  runServiceAction
+767  recordById
+774  renderCatalog
+786  refreshServicePicker
+806  refreshServiceRecords
+814  showServiceEditor
+839  openService
+863  requestService
+881  serviceMeta
+888  reconcileServiceRecord
+911  runServiceOperation
+1133  sourceStamp
+1137  describeSourceList
+1174  renderSourcesBody
+1206  buildSourcesSection
 
 ## luci-ikev2-domains/ikev2-devices.sh - 433 lines
 
@@ -466,7 +381,7 @@ those whole is cheap enough.
 383  cmd_networks  - List logical OpenWrt networks that have an IPv4 subnet, as name=CIDR lines.
 404  cmd_zones  - List firewall zones as name=network1 network2 lines. Keeping this beside the
 
-## luci-ikev2-manager/client.js - 1340 lines
+## luci-ikev2-manager/client.js - 1817 lines
 
 112  input
 121  splitDnsList
@@ -489,171 +404,106 @@ those whole is cheap enough.
 399  render
 413  append
 447  findOutbound
-455  writeProfileInput
-461  runManagerJob
-509  liveCard
-528  updateConnectionView
-559  refreshClientState
-590  materialPicker
-646  updateAuthFields
-753  writeClientInput
-786  runClientInputJob
-916  segmentBlock  - One block per segment. Everything a block needs - fields,
-961  segmentProtocol  - The stored protocol summarises the group rather than constraining
-976  runSegment
-1065  renderSegments
-1081  refreshSegments
-1092  syncDnsVisibility
-1101  updateDnsState
+455  installedOutboundChild
+462  connectionField
+471  dnsDisclosure
+480  writeProfileInput
+486  runManagerJob
+580  flagH
+586  flagV
+590  flagNordic
+596  flagUnionCanton
+682  renderFlag
+715  lookupWindscribeServer
+720  buildServerPicker
+760  findCountry
+767  updateSummary
+804  renderCityPanel
+852  selectCountry
+876  updateFilter
+972  liveCard
+994  updateConnectionView
+1045  refreshClientState
+1076  materialPicker
+1146  updateAuthFields
+1247  writeClientInput
+1284  runClientInputJob
+1414  segmentBlock  - One block per segment. Everything a block needs - fields,
+1459  segmentProtocol  - The stored protocol summarises the group rather than constraining
+1474  runSegment
+1563  renderSegments
+1579  refreshSegments
+1590  syncDnsVisibility
+1599  updateDnsState
 
-## luci-ikev2-manager/ikev2-manager.sh - 3328 lines
+## luci-ikev2-manager/ikev2-manager.sh - 1472 lines
 
 12  uci
-51  die
-56  input_file_for
-73  filter_swanctl_noise
-78  swanctl_quiet
-91  consume_user_input
-177  consume_client_input
-299  valid_user
-304  valid_password
-309  valid_ipv4
-320  valid_ipv6
-355  valid_dns_name
-372  valid_host
-376  valid_tunnel_doh
-391  valid_tunnel_dns_list
-401  valid_bootstrap_endpoint
-408  valid_bootstrap_list
-418  valid_ipv4_pool
-424  valid_ipv4_cidr
-431  ipv4_to_uint
-435  canonical_ipv4_cidr
-452  valid_server_pool_layout
-473  pool_overlaps_connected_network
-479  ipnum
-497  normalize_list
-501  valid_ipv4_cidr_list
-512  normalize_user_targets
-532  validate_user_policy
-552  valid_name
-557  valid_name_list
-568  valid_port_list
-583  valid_path_or_empty
-590  normalize_host_list
-595  valid_host_list
-606  valid_uint
-610  in_range
-614  atomic_install
-620  snapshot_path
-630  restore_path
-646  restore_client_state
-657  commit_client_settings
-689  getv_default
-694  get_list
-698  interface_counter
-707  set_list
-717  init_uci
-826  init_client_secret
-836  init_users
-869  render_users
-894  reload_credentials
-901  user_exists
-906  user_policy_section
-911  user_policy_value
-923  save_user_policy
-943  apply_user_policy_runtime
-951  restore_user_policy_backup
-957  add_user_with_policy_transaction
-1003  update_user_policy_transaction
-1027  delete_user_policy
-1037  delete_user_account
-1044  restore_user_files
-1055  update_user
-1084  delete_user
-1109  getv
-1118  render_server
-1194  validate_server_certificate_files
-1221  restore_server_certificate_backup
-1234  certificate_is_self_signed
-1244  certificate_is_issued_by
-1249  sync_server_certificate
-1349  validate_server_settings
-1384  validate_server_access_settings
-1403  snapshot_server_state
-1416  restore_server_state
-1441  commit_server_settings
-1469  consume_server_input
-1569  acme_server_cert_path  - ACME issuance for the inbound server certificate. The app owns the
-1575  acme_emit
-1627  acme_primary_var  - Primary env var for single-credential DNS providers, so a user can paste just
-1645  normalize_acme_credentials
-1686  restore_acme_state
-1692  commit_acme_settings
-1728  acme_set
-1811  acme_issue_action
-1838  acme_issue
-1856  sync_client_ca  - strongSwan validates the remote VPS certificate only against CAs in
-1868  import_client_material
-1907  install_client_certificate
-1933  render_client
-2067  set_client_secret
-2076  render_client_secret
-2097  sync_client_secret_identity
-2106  load_profile
-2128  profile_values
-2146  advanced_read
-2156  advanced_set
-2234  advanced_reset
-2263  apply_all
-2277  upgrade_server_profile
-2308  package_installed
-2319  widget_status_live
-2401  widget_status
-2434  overview
-2505  show_users
-2512  unquote
-2558  xml_escape
-2578  profile_uuid
-2587  profile_secret
-2592  profile_password
-2605  export_apple_profile
-2652  export_windows_profile
-2666  export_android_profile
-2681  export_user_profile
-2704  classify_initiate_failure  - charon reports the real reason for a failed handshake to syslog, not through
-2731  run_inbound_diagnostic
-2766  inbound_diagnostic_report
-2803  initiate_outbound  - Run swanctl --initiate but swallow strongSwan's noisy plugin-load warnings,
-2831  connect_action
-2852  has_outbound_sa
-2862  has_loopback_connecting_outbound  - A start_action fired before WAN is ready can leave an IKE_SA permanently
-2867  outbound_peer_resolves
-2882  ensure_client_action  - Bring up an enabled outbound client without tearing down an already healthy
-2940  disable_client_action
-2961  apply_action
-2968  server_apply_action
-2991  run_action
+41  die
+46  input_file_for
+60  filter_swanctl_noise
+65  swanctl_quiet
+79  consume_client_input
+202  valid_user
+207  valid_password
+212  valid_ipv4
+223  valid_ipv6
+258  valid_dns_name
+275  valid_host
+279  valid_tunnel_doh
+294  valid_tunnel_dns_list
+304  valid_bootstrap_endpoint
+311  valid_bootstrap_list
+321  normalize_list
+325  valid_name
+330  valid_path_or_empty
+337  normalize_host_list
+342  valid_host_list
+353  valid_uint
+357  in_range
+361  atomic_install
+367  snapshot_path
+377  restore_path
+393  restore_client_state
+406  commit_client_settings
+438  getv_default
+443  get_list
+447  interface_counter
+456  set_list
+466  init_uci
+485  init_client_secret
+495  getv
+502  sync_client_ca
+514  import_client_material
+553  install_client_certificate
+579  render_client
+713  set_client_secret
+722  render_client_secret
+743  sync_client_secret_identity
+752  load_profile
+771  profile_values
+784  advanced_read
+790  advanced_set
+856  advanced_reset
+881  apply_all
+892  package_installed
+903  widget_status_live
+982  widget_status
+1015  overview
+1072  manager_initialized
+1077  initialize_manager
+1102  classify_initiate_failure  - charon reports the real reason for a failed handshake to syslog, not through
+1131  initiate_outbound  - Run swanctl --initiate but swallow strongSwan's noisy plugin-load warnings,
+1159  connect_action
+1180  has_outbound_sa
+1190  has_loopback_connecting_outbound  - A start_action fired before WAN is ready can leave an IKE_SA permanently
+1195  outbound_peer_resolves
+1210  ensure_client_action  - Bring up an enabled outbound client without tearing down an already healthy
+1268  disable_client_action
+1289  apply_action
+1296  run_action
 
-## luci-ikev2-manager/settings.js - 769 lines
-
-16  input
-25  writeProfileInput
-31  parseNamedValues
-38  ipv4Number
-46  cidrRange
-56  poolRange
-63  rangesOverlap
-67  addressPlanPicker
-102  sync
-103  setValue
-259  updateRouterAccessControls
-437  syncAcmeMethod
-449  writeAcmeInput  - Hand the settings to the backend through a file, not a command
-529  updateServerPills
-567  refreshServerState
-
-## luci-ikev2-manager/setup.js - 739 lines
+## luci-ikev2-manager/setup.js - 734 lines
 
 16  parseStatus
 25  dependenciesReady
@@ -668,101 +518,54 @@ those whole is cheap enough.
 131  validateAddr
 136  domainRuntimeStatus
 169  checkRows
-244  rowPairs
-248  dependencyOverview
-352  policyCheck
-378  refreshList
-519  renderDependencyChecks
-524  updateSetupState
-557  refreshSetupState
+243  rowPairs
+247  dependencyOverview
+345  policyCheck
+371  refreshList
+512  renderDependencyChecks
+517  updateSetupState
+550  refreshSetupState
 
-## luci-ikev2-manager/shared.js - 4915 lines
+## luci-ikev2-manager/shared.js - 2148 lines
 
-2354  defaultLanguage
-2363  translate
-2392  parseKeyValues
-2402  parseSwanmon
-2412  formatBytes
-2423  formatDuration
-2438  formatDate
-2450  daysUntil
-4310  styles  - The Status Overview include re-renders on every poll. Returning a fresh
-4322  pill
-4326  setPill
-4333  icon
-4353  languageSwitch
-4373  localizeNav  - LuCI renders menu.json before the view runs. Its default titles are Persian
-4397  applyLanguageLayout
-4408  header
-4431  card
-4439  section
-4456  advancedPanel  - Advanced options belong to the section they modify. A square toggle in that
-4482  keyValueTable
-4491  fieldLabel
-4498  setBusy
-4537  errorMessage  - rpcd refuses a call the session's ACL does not cover. On its own its wording
-4546  execChecked
-4555  delay
-4561  pollAction  - Poll a key=value status command for one exact backend action id. A unique id
-4566  once
-4587  runAction  - Standard action lifecycle for every button:
-4615  runJob  - Start a detached backend action. The starter must return action_id=<id>
-4670  copyText
-4683  switchLabel
-4694  choiceWithCustom  - A finite set of safe presets with an explicit final Custom… branch. The
-4710  hasChoice
-4716  sync
-4722  setValue
-4746  multiChoiceWithCustom  - Multi-value counterpart used for detected firewall zones. Known values are
-4774  sync
-4779  setValue
-4808  toggleRow  - A labelled toggle row: title/description on the left, switch on the right.
-4823  netPick  - Selectable network card (modern replacement for a bare checkbox). Returns
-4833  setChecked
-4843  inlineResult  - Inline status chip shown next to an action button instead of a top-of-page
-4845  set
-4861  inputToken
-4866  gate
-
-## luci-ikev2-manager/status-widget.js - 359 lines
-
-15  failed
-19  findOutbound
-27  installedChild
-33  activeInboundSessions
-71  traffic
-81  sessionCard
-104  componentCard
-115  outboundComponent
-171  policyComponent
-237  inboundComponent
-
-## luci-ikev2-manager/users.js - 740 lines
-
-16  sessionsByUser
-46  loadUsers
-55  loadUserRuntime
-62  diagnosticReportNode
-82  saveBlob
-91  downloadWindowsInstaller
-111  downloadProfile
-138  profileDialog
-139  platformButton
-171  runUserAction
-185  runUserInputAction
-202  policySelect
-214  normalizePortList
-218  validPortList
-232  policyEditor
-267  sync
-312  passwordDialog
-381  userDialog
-521  actionButton
-531  squareAction
-541  refresh
-547  renderList
-643  setData
-
-## scripts/stage-package.sh - 303 lines
-
-21  install_file
+7  translate
+13  parseKeyValues
+23  parseSwanmon
+33  formatBytes
+44  formatDuration
+58  formatDate
+69  daysUntil
+1612  styles  - The Status Overview include re-renders on every poll. Returning a fresh
+1624  pill
+1628  setPill
+1635  icon
+1648  header
+1666  card
+1674  section
+1691  advancedPanel  - Advanced options belong to the section they modify. A square toggle in that
+1717  keyValueTable
+1726  fieldLabel
+1733  setBusy
+1772  errorMessage  - rpcd refuses a call the session's ACL does not cover. On its own its wording
+1781  execChecked
+1790  delay
+1796  pollAction  - Poll a key=value status command for one exact backend action id. A unique id
+1801  once
+1822  runAction  - Standard action lifecycle for every button:
+1850  runJob  - Start a detached backend action. The starter must return action_id=<id>
+1905  copyText
+1918  switchLabel
+1929  choiceWithCustom  - A finite set of safe presets with an explicit final Custom… branch. The
+1945  hasChoice
+1951  sync
+1957  setValue
+1981  multiChoiceWithCustom  - Multi-value counterpart used for detected firewall zones. Known values are
+2009  sync
+2014  setValue
+2043  toggleRow  - A labelled toggle row: title/description on the left, switch on the right.
+2058  netPick  - Selectable network card (modern replacement for a bare checkbox). Returns
+2068  setChecked
+2078  inlineResult  - Inline status chip shown next to an action button instead of a top-of-page
+2080  set
+2096  inputToken
+2101  gate

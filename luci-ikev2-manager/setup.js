@@ -3,7 +3,7 @@
 'use strict';
 'require view';
 'require fs';
-'require ikev2-manager.shared-v20 as common';
+'require ikev2-manager.shared-v24 as common';
 
 // Shadow the global _() with the project translator for this module only;
 // see the note in shared.js about not replacing window._.
@@ -208,7 +208,6 @@ function checkRows(doctor) {
 		strongswan_openssl: _('strongSwan OpenSSL'),
 		strongswan_eap_mschapv2: _('strongSwan EAP-MSCHAPv2'),
 		strongswan_eap_client_security: _('Outbound EAP security'),
-		strongswan_eap_server_security: _('Inbound strongSwan version'),
 		strongswan_cohort: _('strongSwan package cohort'),
 		strongswan_x509: _('strongSwan X.509'),
 		device_policy_runtime: _('Device policy runtime')
@@ -262,7 +261,6 @@ function dependencyOverview(rows) {
 		failclosed_route: true,
 		xfrm_module: true,
 		strongswan_eap_client_security: true,
-		strongswan_eap_server_security: true,
 		device_policy_runtime: true
 	};
 	var issues = rows.filter(function(row) {
@@ -294,12 +292,7 @@ return view.extend({
 	load: function() {
 		return Promise.all([
 			L.resolveDefault(fs.exec(helper, [ 'get' ]), { stdout: '' }),
-			// A failed RPC is not evidence that packages are missing. Preserve an
-			// explicit unknown state so the page cannot offer a destructive repair
-			// for a transient diagnostic failure.
-			L.resolveDefault(fs.exec(helper, [ 'doctor-ui' ]), {
-				stdout: 'diagnostic_status=unavailable\ndependencies_ok=unknown\n'
-			}),
+			Promise.resolve({ pending: true, stdout: 'diagnostic_status=pending\ndependencies_ok=unknown\n' }),
 			L.resolveDefault(fs.exec(devicesHelper, [ 'networks' ]), { stdout: '' }),
 			L.resolveDefault(fs.exec(devicesHelper, [ 'dump' ]), { stdout: '' }),
 			L.resolveDefault(fs.exec(devicesHelper, [ 'clients' ]), { stdout: '' }),
@@ -469,7 +462,7 @@ return view.extend({
 
 		return E('div', {}, [
 			list,
-			E('div', { 'class': 'ikev2-inline-form', 'style': 'margin-top:1rem' }, [
+			E('div', { 'class': 'ikev2-inline-form', 'style': 'margin-top:16px' }, [
 				E('div', { 'class': 'ikev2-device-picker' }, [ addr.node ]),
 				type, result.node, add
 			])
@@ -568,13 +561,6 @@ return view.extend({
 		// ── Network selectors ────────────────────────────────────────────
 		var wanField, protectedField;
 
-		// The inbound VPN server is a selectable "network": when on, its clients
-		// (ipsec-in) follow the same domain policy as local networks.
-		var vpnPick = value.server_enabled === '1'
-			? common.netPick('__vpn__', _('VPN server'), _('Inbound clients (ipsec-in)'),
-				value.source_include_vpn !== '0')
-			: null;
-
 		wanField = common.choiceWithCustom(value.wan_interface, netList.map(function(o) {
 			return { value: o.name, label: o.name + ' — ' + o.cidr };
 		}), { placeholder: 'wan' });
@@ -585,7 +571,6 @@ return view.extend({
 				}),
 			{
 				placeholder: 'lan iot',
-				prependNodes: vpnPick ? [ vpnPick.node ] : [],
 				customBelow: true
 			});
 		var protectedNode = protectedField.node;
@@ -602,7 +587,7 @@ return view.extend({
 				protectedVal,
 				dnsEnforce.checked ? '1' : '0',
 				blockDot.checked ? '1' : '0',
-				vpnPick ? (vpnPick.input.checked ? '1' : '0') : (value.source_include_vpn || '1')
+				'0'
 			];
 			args[0] = 'set-async';
 			return common.runJob({
@@ -647,6 +632,16 @@ return view.extend({
 		});
 
 		updateSetupState();
+		if (data[1].pending) {
+			depsResult.busy(_('Checking runtime dependencies...'));
+			L.resolveDefault(fs.exec(helper, [ 'doctor-ui' ]), {
+				stdout: 'diagnostic_status=unavailable\ndependencies_ok=unknown\n'
+			}).then(function(response) {
+				doctor = common.parseKeyValues(response.stdout || '');
+				depsResult.clear();
+				updateSetupState();
+			});
+		}
 
 		return E([
 			common.styles(),
@@ -662,7 +657,7 @@ return view.extend({
 						])
 					]),
 					managedToggle,
-					E('div', { 'class': 'ikev2-health-row', 'style': 'margin-top:1rem' }, [
+					E('div', { 'class': 'ikev2-health-row', 'style': 'margin-top:16px' }, [
 						E('span', { 'class': 'ikev2-health-copy' }, [
 							E('strong', {}, [ _('Domain routing engine') ]),
 							domainDetail
@@ -680,7 +675,7 @@ return view.extend({
 					_('Required VPN, routing and DNS components. Only warnings and failures are shown until technical details are opened.'),
 					E('div', {}, [
 						depsChecks,
-						E('div', { 'class': 'ikev2-actions end', 'style': 'margin-top:1rem' }, [
+						E('div', { 'class': 'ikev2-actions end', 'style': 'margin-top:16px' }, [
 							depsResult.node,
 							installDeps,
 							removeDeps
@@ -692,13 +687,13 @@ return view.extend({
 					E('div', {}, [
 						E('div', { 'class': 'ikev2-form-grid' }, [
 							common.fieldLabel(_('WAN network'),
-								_('The internet uplink. Receives UDP 500/4500 when the inbound server is enabled.')),
+								_('The internet uplink used to reach the VPN provider.')),
 							wanField.node
 						]),
-						E('div', { 'style': 'margin-top:1.15rem' }, [
+						E('div', { 'style': 'margin-top:20px' }, [
 							common.fieldLabel(_('Protected networks'),
 								_('Networks whose selected domains use the outbound tunnel.')),
-							E('div', { 'style': 'margin-top:.6rem' }, [ protectedNode ])
+							E('div', { 'style': 'margin-top:8px' }, [ protectedNode ])
 						])
 					])),
 				common.section(_('Device rules'),
@@ -713,7 +708,7 @@ return view.extend({
 							common.toggleRow(blockDot, _('Block DNS-over-TLS'),
 								_('Reject TCP/UDP port 853 from protected zones to WAN.'))
 						]),
-						E('div', { 'class': 'ikev2-health-row', 'style': 'margin-top:.85rem' }, [
+						E('div', { 'class': 'ikev2-health-row', 'style': 'margin-top:12px' }, [
 							E('span', { 'class': 'ikev2-health-copy' }, [
 								E('strong', {}, [ _('IPv6 fail-fast') ]),
 								E('span', { 'class': 'ikev2-toggle-sub' }, [

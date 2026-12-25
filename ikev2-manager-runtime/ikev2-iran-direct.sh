@@ -2,30 +2,28 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Nikitid
 
-# Iranian destination lists are downloaded as data, never executed. The source
-# and its GPL-3.0 license are documented in README.md.
+# Iranian domains and IP networks come from the packaged, attributed snapshot; no runtime downloads.
 set -eu
 umask 077
 
-base="${IKEV2_IRAN_BASE:-https://raw.githubusercontent.com/Chocolate4U/Iran-clash-rules/release}"
+bundle="${IKEV2_IRAN_BUNDLE:-/usr/share/ikev2-domains/iran-domains.txt}"
+cidr_bundle="${IKEV2_IRAN_CIDR_BUNDLE:-/usr/share/ikev2-domains/iran-cidrs.txt}"
 directory="${IKEV2_IRAN_DIR:-/etc/ikev2-manager}"
 domains="$directory/iran-domains.txt"
 cidrs="$directory/iran-cidrs.txt"
 # Operator additions and removals, preserved across upgrades and editable from
-# the routing page. Entries are merged into the downloaded lists.
+# the routing page. Entries are merged into the packaged list.
 extra="$directory/iran-extra.txt"
 status_file="${IKEV2_IRAN_STATUS:-/var/run/ikev2-iran-direct.status}"
 lock_dir="${IKEV2_IRAN_LOCK:-/var/run/ikev2-iran-direct.lock}"
-# The refresh schedule lives on flash beside the lists, so a reboot neither
-# loses the last success nor forgets that today's refresh already ran.
-state_file="$directory/iran-refresh.state"
-refresh_interval="${IKEV2_IRAN_REFRESH_INTERVAL:-86400}"
-refresh_retry="${IKEV2_IRAN_REFRESH_RETRY:-3600}"
-uptime_file="${IKEV2_IRAN_UPTIME_FILE:-/proc/uptime}"
 config='ikev2-manager.domains.iran_direct'
+runtime_lib_dir="${IKEV2_RUNTIME_LIB_DIR:-/usr/libexec/ikev2-manager.d}"
+action_lock_dir="${IKEV2_ACTION_LOCK:-/var/run/ikev2-action.lock}"
+action_lock_status="${IKEV2_ACTION_LOCK_STATUS:-/var/run/ikev2-action.lock.status}"
+. "$runtime_lib_dir/actions.sh"
 
 enabled() { [ "$(uci -q get "$config" 2>/dev/null || true)" = 1 ]; }
-count() { [ -f "$1" ] && wc -l < "$1" || printf '0\n'; }
+count() { [ -f "$1" ] && wc -l < "$1" | tr -d ' ' || printf '0\n'; }
 status() {
 	if enabled; then printf 'enabled=1\n'; else printf 'enabled=0\n'; fi
 	printf 'domains=%s\n' "$(count "$domains")"
@@ -33,16 +31,7 @@ status() {
 	printf 'extra=%s\n' "$(count "$extra")"
 	[ ! -f "$status_file" ] || cat "$status_file"
 }
-fetch() {
-	url="$1" output="$2"
-	if command -v curl >/dev/null 2>&1; then
-		curl --fail --location --silent --show-error --connect-timeout 10 \
-			--max-time 60 --output "$output" "$url"
-	else
-		uclient-fetch -q -T 60 -O "$output" "$url"
-	fi
-}
-# Shared by the downloaded list and the editable one, so an operator entry can
+# Shared by the packaged list and the editable one, so an operator entry can
 # never reach the WAN set through a rule the upstream list would be refused for.
 validate_cidrs() {
 	awk -F/ '
@@ -72,31 +61,21 @@ validate_cidrs() {
 
 prepare() {
 	work="$1"
-	fetch "$base/ir.txt" "$work/domains.raw"
-	fetch "$base/ircidr.txt" "$work/cidrs.raw"
-	[ "$(wc -c < "$work/domains.raw")" -le 2500000 ] || return 1
-	[ "$(wc -c < "$work/cidrs.raw")" -le 300000 ] || return 1
-	awk '
-		/^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
-		{ sub(/\r$/, ""); if (substr($0,1,2) != "+.") exit 1;
-		  d=substr($0,3); if (length(d)>253 || d !~ /^[a-z0-9.-]+$/ ||
-		  d ~ /\.\./ || d ~ /^[-.]/ || d ~ /[-.]$/) exit 1;
-		  print d }
-	' "$work/domains.raw" > "$work/domains.unsorted" || return 1
-	sort -u "$work/domains.unsorted" > "$work/domains"
-	# All .ir names match, including names absent from the upstream list.
-	printf 'ir\n' >> "$work/domains"
-	sort -u "$work/domains" > "$work/domains.sorted"
-	mv "$work/domains.sorted" "$work/domains"
-	validate_cidrs "$work/cidrs.raw" "$work/cidrs.unsorted" || return 1
-	sort -u "$work/cidrs.unsorted" > "$work/cidrs"
-	[ "$(count "$work/domains")" -ge "${IKEV2_IRAN_MIN_DOMAINS:-1000}" ] &&
-	[ "$(count "$work/cidrs")" -ge "${IKEV2_IRAN_MIN_CIDRS:-1000}" ] || return 1
+	[ -s "$bundle" ] || { echo 'Bundled Iranian domains are missing' >&2; return 1; }
+	cp "$bundle" "$work/domains" || return 1
+	if [ -s "$cidr_bundle" ]; then
+		validate_cidrs "$cidr_bundle" "$work/cidrs" || {
+			echo 'Bundled Iranian IP networks failed validation' >&2
+			return 1
+		}
+	else
+		: >"$work/cidrs"
+	fi
 	merge_extra "$work"
 }
 
 # The editable list holds both kinds of entry, one per line. It is validated
-# with the same rules as the downloaded lists rather than more loosely: an entry
+# before applying it: an entry
 # that cannot be classified fails the update and names its line, because a typo
 # that is silently dropped looks exactly like a working rule on the page.
 merge_extra() {
@@ -124,7 +103,7 @@ merge_extra() {
 		}
 	' "$extra" || return 1
 	if [ -s "$work/extra.cidrs" ]; then
-		# Reuse the downloaded-list validator so the same reserved, private and
+		# Reuse the network validator so the same reserved, private and
 		# documentation ranges are refused here.
 		validate_cidrs "$work/extra.cidrs" "$work/extra.checked" || {
 			echo 'The editable Iran list contains an invalid IP network' >&2
@@ -153,7 +132,7 @@ sync_pbr() {
 		uci commit pbr
 		return 0
 	fi
-	[ -s "$domains" ] && [ -s "$cidrs" ] || return 1
+	[ -s "$domains" ] && [ -f "$cidrs" ] || return 1
 	uci set pbr.config.ipv6_enabled='1'
 	uci -q delete pbr.ikev2_iran_include || true
 	uci set pbr.ikev2_iran_include=include
@@ -162,21 +141,21 @@ sync_pbr() {
 	uci commit pbr
 }
 apply() {
-	"${IKEV2_IRAN_PBR_INIT:-/etc/init.d/pbr}" restart >/dev/null 2>&1
+	"${IKEV2_IRAN_PBR_INIT:-/etc/init.d/pbr}" restart >/dev/null 2>&1 || return 1
 	if [ "$(uci -q get ikev2-manager.domains.engine 2>/dev/null || true)" = fakeip ]; then
-		/etc/init.d/ikev2-domain-router restart >/dev/null 2>&1
+		"${IKEV2_IRAN_DOMAIN_HELPER:-/usr/libexec/ikev2-domain-router}" refresh >/dev/null 2>&1 || return 1
 	fi
+	return 0
 }
 update() {
 	work="$(mktemp -d /tmp/ikev2-iran-direct.XXXXXX)" || exit 1
 	trap 'rm -rf "$work"' EXIT HUP INT TERM
-	prepare "$work" || { echo 'Iran list download or validation failed' >&2; exit 1; }
+	prepare "$work" || { echo 'Bundled Iran list validation failed' >&2; exit 1; }
 	mkdir -p "$directory"
 	[ ! -f "$domains" ] || cp "$domains" "$work/domains.old"
 	[ ! -f "$cidrs" ] || cp "$cidrs" "$work/cidrs.old"
 	previous=0; enabled && previous=1
-	# A refresh that finds nothing new must not restart PBR: the rebuild costs a
-	# forwarding outage, and on the daily schedule most days change nothing.
+	# Reapplying the same bundled list must not restart PBR.
 	if [ "$previous" = 1 ] &&
 	   [ -f "$work/domains.old" ] && cmp -s "$work/domains" "$work/domains.old" &&
 	   [ -f "$work/cidrs.old" ] && cmp -s "$work/cidrs" "$work/cidrs.old" &&
@@ -204,54 +183,16 @@ update() {
 	status
 }
 disable() {
-	uci set "$config=0"
-	uci commit ikev2-manager
-	sync_pbr
-	apply
-	status
-}
-
-state_value() { sed -n "s/^$1=//p" "$state_file" 2>/dev/null | tail -n1; }
-numeric() { case "$1" in '' | *[!0-9]*) printf '0\n' ;; *) printf '%s\n' "$1" ;; esac; }
-state_set() {
-	mkdir -p "$directory" || return 1
-	{
-		[ ! -f "$state_file" ] || grep -v "^$1=" "$state_file" || true
-		printf '%s=%s\n' "$1" "$2"
-	} > "$state_file.new" && mv "$state_file.new" "$state_file"
-}
-
-# Whether the scheduled refresh should run now. Never while the feature is off,
-# so a daily run can never re-enable what the operator turned off; at most once
-# per retry window; once after every boot; and otherwise daily at a stable
-# per-router offset so a fleet does not reach the publisher in the same minute.
-refresh_due() {
-	mode="${1:-}"
-	enabled || return 1
-	now="$(date +%s)"
-	last_attempt="$(numeric "$(state_value last_attempt)")"
-	last_success="$(numeric "$(state_value last_success)")"
-	jitter="$(state_value jitter)"
-	case "$jitter" in
-		'' | *[!0-9]*)
-			jitter=$(( ${RANDOM:-$$} % 3600 ))
-			[ "$mode" = probe ] || state_set jitter "$jitter" || true
-			;;
-	esac
-	uptime="$(numeric "$(cut -d. -f1 "$uptime_file" 2>/dev/null)")"
-	boot=$((now - uptime))
-	[ $((now - last_attempt)) -ge "$refresh_retry" ] || return 1
-	[ "$last_attempt" -ge "$boot" ] || return 0
-	[ $((now - last_success)) -ge $((refresh_interval + jitter)) ]
-}
-
-scheduled_update() {
-	state_set last_attempt "$(date +%s)" || true
-	if update; then
-		state_set last_success "$(date +%s)" || true
-		return 0
+	previous="$(uci -q get "$config" 2>/dev/null || echo 0)"
+	if ! uci set "$config=0" || ! uci commit ikev2-manager ||
+	   ! sync_pbr || ! apply; then
+		uci set "$config=$previous"
+		uci commit ikev2-manager
+		sync_pbr || true
+		apply || true
+		return 1
 	fi
-	return 1
+	status
 }
 
 write_action_status() {
@@ -272,12 +213,17 @@ schedule() {
 }
 run_async() {
 	action="$1" id="$2"
-	mkdir "$lock_dir" 2>/dev/null || {
+	pid_lock_acquire "$lock_dir" || {
 		write_action_status "$id" error 'Another Iranian list update is running.'
 		exit 1
 	}
-	trap 'rmdir "$lock_dir" 2>/dev/null || true' EXIT HUP INT TERM
-	if "$action" >/tmp/ikev2-iran-direct.log 2>&1; then
+	trap 'pid_lock_release "$lock_dir"' EXIT HUP INT TERM
+	if ! acquire_action_lock iran-direct "$id"; then
+		write_action_status "$id" error 'Another router action is already in progress.'
+		return 1
+	fi
+	trap 'pid_lock_release "$lock_dir"; release_action_lock' EXIT HUP INT TERM
+	if ( "$action" ) >/tmp/ikev2-iran-direct.log 2>&1; then
 		write_action_status "$id" ok 'Iranian direct routing updated.'
 	else
 		write_action_status "$id" error 'Iranian routing failed; previous configuration was preserved.'
@@ -326,20 +272,15 @@ case "${1:-}" in
 	status) status ;;
 	check-lists) check_lists ;;
 	sync) sync_pbr ;;
-	enable | refresh) update ;;
+	enable) update ;;
 	disable) disable ;;
 	enable-async) schedule update ;;
-	refresh-async) schedule update ;;
 	disable-async) schedule disable ;;
-	refresh-if-due)
-		refresh_due || exit 0
-		schedule scheduled_update
-		;;
 	read) [ -f "$extra" ] && cat "$extra" || true ;;
 	write) write_extra "${2:-}" ;;
 	_run) run_async "$2" "$3" ;;
 	*)
-		echo 'Usage: ikev2-iran-direct status|check-lists|sync|enable|refresh|disable|refresh-if-due|read|write TOKEN' >&2
+		echo 'Usage: ikev2-iran-direct status|check-lists|sync|enable|disable|read|write TOKEN' >&2
 		exit 2
 		;;
 esac
