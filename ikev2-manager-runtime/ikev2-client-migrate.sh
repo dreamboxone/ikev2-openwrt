@@ -18,6 +18,7 @@ trap 'release_action_lock' EXIT
 trap 'exit 1' HUP INT TERM
 [ "$(uci -q get "$config.globals.client_only_schema" 2>/dev/null || true)" != 1 ] || exit 0
 bundle="$root/usr/share/ikev2-domains/iran-domains.txt"
+cidr_bundle="$root/usr/share/ikev2-domains/iran-cidrs.txt"
 [ -s "$bundle" ] || { echo 'Bundled Iranian domains are missing' >&2; exit 1; }
 state="$root/etc/ikev2-manager"
 mkdir -p "$state"
@@ -108,7 +109,11 @@ if [ "$legacy" = 1 ]; then
 fi
 # Existing lists stay available until the routing helper replaces them transactionally.
 [ -f "$state/iran-domains.txt" ] || cp "$bundle" "$state/iran-domains.txt"
-[ -f "$state/iran-cidrs.txt" ] || : >"$state/iran-cidrs.txt"
+if [ -s "$cidr_bundle" ] && [ ! -s "$state/iran-cidrs.txt" ]; then
+	cp "$cidr_bundle" "$state/iran-cidrs.txt"
+else
+	[ -f "$state/iran-cidrs.txt" ] || : >"$state/iran-cidrs.txt"
+fi
 uci set "$config.domains.iran_direct=1"
 uci set "$config.client.tunnel_dns_provider=cloudflare"
 uci set "$config.client.tunnel_dns_upstream=https://cloudflare-dns.com/dns-query"

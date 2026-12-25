@@ -44,6 +44,7 @@ install_file 755 luci-ikev2-manager/ikev2-manager.sh /usr/libexec/ikev2-manager
 install_file 755 ikev2-manager-runtime/ikev2-manager-system.sh /usr/libexec/ikev2-manager-system
 install_file 755 ikev2-manager-runtime/ikev2-client-migrate.sh /usr/libexec/ikev2-client-migrate
 install_file 644 luci-ikev2-domains/iran/domains.lst /usr/share/ikev2-domains/iran-domains.txt
+install_file 644 luci-ikev2-domains/iran/cidrs.lst /usr/share/ikev2-domains/iran-cidrs.txt
 install_file 644 luci-ikev2-domains/iran/SOURCE.md /usr/share/licenses/luci-app-ikev2-manager/iran/SOURCE.md
 install_file 644 luci-ikev2-domains/iran/LICENSE /usr/share/licenses/luci-app-ikev2-manager/iran/LICENSE
 install_file 644 ikev2-manager-runtime/lib/actions.sh /usr/libexec/ikev2-manager.d/actions.sh
@@ -79,20 +80,20 @@ done
 
 install_file 644 luci-ikev2-manager/menu.json /usr/share/luci/menu.d/luci-app-ikev2-manager.json
 install_file 644 luci-ikev2-manager/acl.json /usr/share/rpcd/acl.d/luci-app-ikev2-manager.json
-install_file 644 luci-ikev2-manager/shared.js /www/luci-static/resources/ikev2-manager/shared-v23.js
+install_file 644 luci-ikev2-manager/shared.js /www/luci-static/resources/ikev2-manager/shared-v24.js
 install_file 644 luci-ikev2-manager/status-widget.js \
-	/www/luci-static/resources/view/status/include/06_ikev2-manager-v2.js
+	/www/luci-static/resources/view/status/include/06_ikev2-manager-v3.js
 # LuCI asks for a view resource with its own version in the query string, which
 # does not move when this package is upgraded. A resource whose name never
 # changes is therefore served from the browser cache across an upgrade, which is
 # what the -vN suffixes are for.
 for view in client; do
 	install_file 644 "luci-ikev2-manager/$view.js" \
-		"/www/luci-static/resources/view/ikev2-manager/$view-v15.js"
+		"/www/luci-static/resources/view/ikev2-manager/$view-v16.js"
 done
 install_file 644 luci-ikev2-manager/setup.js \
-	/www/luci-static/resources/view/ikev2-manager/setup-v15.js
-install_file 644 luci-ikev2-domains/editor.js /www/luci-static/resources/view/ikev2-domains/editor-v17.js
+	/www/luci-static/resources/view/ikev2-manager/setup-v16.js
+install_file 644 luci-ikev2-domains/editor.js /www/luci-static/resources/view/ikev2-domains/editor-v18.js
 
 # The pages show which build is installed. Stamping it here keeps status cheap:
 # no package-manager query on every poll.
@@ -161,6 +162,11 @@ cat >"$stage/CONTROL/postinst" <<'EOF'
 [ -n "${IPKG_INSTROOT:-}" ] && exit 0
 rm -f /tmp/luci-indexcache
 rm -f /www/luci-static/resources/view/status/include/06_ikev2-manager.js
+rm -f /www/luci-static/resources/ikev2-manager/shared-v23.js \
+	/www/luci-static/resources/view/status/include/06_ikev2-manager-v2.js \
+	/www/luci-static/resources/view/ikev2-manager/setup-v15.js \
+	/www/luci-static/resources/view/ikev2-manager/client-v15.js \
+	/www/luci-static/resources/view/ikev2-domains/editor-v17.js
 rm -rf /tmp/luci-modulecache
 # Refresh rpcd's ACL registry without restarting the daemon or invalidating
 # active LuCI sessions. New file/exec permissions otherwise remain unavailable

@@ -41,7 +41,7 @@ those whole is cheap enough.
 597  stats_runtime
 619  dns_malformed_stats
 
-## ikev2-manager-runtime/ikev2-domain-router.sh - 1637 lines
+## ikev2-manager-runtime/ikev2-domain-router.sh - 1648 lines
 
 36  die
 41  getv
@@ -69,53 +69,53 @@ those whole is cheap enough.
 376  save_tunnel_dns_state
 397  local_devices
 413  render_ruleset
-437  render_config
-716  check_config
-722  backup_generated
-729  restore_generated
-741  snapshot_generated
-756  restore_generated_snapshot
-772  routing_slot_available
-791  nft_slot_available
-800  delete_local_tproxy_route
-808  nft_stop
-820  listener_ready
-824  nft_runtime_ready
-844  nft_start
-898  set_tunnel_resolve  - Opt-in: resolve ordinary names through the tunnel-bound resolver instead of
-919  set_router_traffic
-938  set_log_level
-958  resolver_diagnostic_inner
-986  resolver_diagnostic
-998  save_dnsmasq
-1010  clear_dnsmasq_snapshot
-1017  use_fakeip_dns
-1027  restore_dnsmasq
-1040  is_fakeip
-1044  lookup_address
-1050  selected_test_domain
-1055  wait_for_dns
-1067  validate_dns_server
-1086  runtime_healthy
-1100  wait_for_query
-1112  repair_runtime
-1137  ensure_runtime
-1145  bounded_nslookup
-1230  probe_tunnel_dns
-1247  rendered_tunnel_dns
-1258  tunnel_dns_check
-1298  prepare
-1304  refresh
-1337  refresh_rules
-1398  adopt_upstream
-1421  activate
-1474  deactivate
-1491  pause_routing  - Pause differs from deactivate: deactivate switches the engine to nftset and
-1502  resume_routing
-1540  fallback
-1551  run_async
-1564  schedule
-1580  status
+448  render_config
+727  check_config
+733  backup_generated
+740  restore_generated
+752  snapshot_generated
+767  restore_generated_snapshot
+783  routing_slot_available
+802  nft_slot_available
+811  delete_local_tproxy_route
+819  nft_stop
+831  listener_ready
+835  nft_runtime_ready
+855  nft_start
+909  set_tunnel_resolve  - Opt-in: resolve ordinary names through the tunnel-bound resolver instead of
+930  set_router_traffic
+949  set_log_level
+969  resolver_diagnostic_inner
+997  resolver_diagnostic
+1009  save_dnsmasq
+1021  clear_dnsmasq_snapshot
+1028  use_fakeip_dns
+1038  restore_dnsmasq
+1051  is_fakeip
+1055  lookup_address
+1061  selected_test_domain
+1066  wait_for_dns
+1078  validate_dns_server
+1097  runtime_healthy
+1111  wait_for_query
+1123  repair_runtime
+1148  ensure_runtime
+1156  bounded_nslookup
+1241  probe_tunnel_dns
+1258  rendered_tunnel_dns
+1269  tunnel_dns_check
+1309  prepare
+1315  refresh
+1348  refresh_rules
+1409  adopt_upstream
+1432  activate
+1485  deactivate
+1502  pause_routing  - Pause differs from deactivate: deactivate switches the engine to nftset and
+1513  resume_routing
+1551  fallback
+1562  run_async
+1575  schedule
+1591  status
 
 ## ikev2-manager-runtime/ikev2-manager-system.sh - 3712 lines
 
@@ -381,7 +381,7 @@ those whole is cheap enough.
 383  cmd_networks  - List logical OpenWrt networks that have an IPv4 subnet, as name=CIDR lines.
 404  cmd_zones  - List firewall zones as name=network1 network2 lines. Keeping this beside the
 
-## luci-ikev2-manager/client.js - 1354 lines
+## luci-ikev2-manager/client.js - 1817 lines
 
 112  input
 121  splitDnsList
@@ -409,20 +409,32 @@ those whole is cheap enough.
 471  dnsDisclosure
 480  writeProfileInput
 486  runManagerJob
-533  liveCard
-552  updateConnectionView
-583  refreshClientState
-617  materialPicker
-687  updateAuthFields
-788  writeClientInput
-821  runClientInputJob
-951  segmentBlock  - One block per segment. Everything a block needs - fields,
-996  segmentProtocol  - The stored protocol summarises the group rather than constraining
-1011  runSegment
-1100  renderSegments
-1116  refreshSegments
-1127  syncDnsVisibility
-1136  updateDnsState
+580  flagH
+586  flagV
+590  flagNordic
+596  flagUnionCanton
+682  renderFlag
+715  lookupWindscribeServer
+720  buildServerPicker
+760  findCountry
+767  updateSummary
+804  renderCityPanel
+852  selectCountry
+876  updateFilter
+972  liveCard
+994  updateConnectionView
+1045  refreshClientState
+1076  materialPicker
+1146  updateAuthFields
+1247  writeClientInput
+1284  runClientInputJob
+1414  segmentBlock  - One block per segment. Everything a block needs - fields,
+1459  segmentProtocol  - The stored protocol summarises the group rather than constraining
+1474  runSegment
+1563  renderSegments
+1579  refreshSegments
+1590  syncDnsVisibility
+1599  updateDnsState
 
 ## luci-ikev2-manager/ikev2-manager.sh - 1472 lines
 
@@ -514,7 +526,7 @@ those whole is cheap enough.
 517  updateSetupState
 550  refreshSetupState
 
-## luci-ikev2-manager/shared.js - 2434 lines
+## luci-ikev2-manager/shared.js - 2148 lines
 
 7  translate
 13  parseKeyValues
@@ -523,37 +535,37 @@ those whole is cheap enough.
 44  formatDuration
 58  formatDate
 69  daysUntil
-1891  styles  - The Status Overview include re-renders on every poll. Returning a fresh
-1903  pill
-1907  setPill
-1914  icon
-1934  header
-1952  card
-1960  section
-1977  advancedPanel  - Advanced options belong to the section they modify. A square toggle in that
-2003  keyValueTable
-2012  fieldLabel
-2019  setBusy
-2058  errorMessage  - rpcd refuses a call the session's ACL does not cover. On its own its wording
-2067  execChecked
-2076  delay
-2082  pollAction  - Poll a key=value status command for one exact backend action id. A unique id
-2087  once
-2108  runAction  - Standard action lifecycle for every button:
-2136  runJob  - Start a detached backend action. The starter must return action_id=<id>
-2191  copyText
-2204  switchLabel
-2215  choiceWithCustom  - A finite set of safe presets with an explicit final Custom… branch. The
-2231  hasChoice
-2237  sync
-2243  setValue
-2267  multiChoiceWithCustom  - Multi-value counterpart used for detected firewall zones. Known values are
-2295  sync
-2300  setValue
-2329  toggleRow  - A labelled toggle row: title/description on the left, switch on the right.
-2344  netPick  - Selectable network card (modern replacement for a bare checkbox). Returns
-2354  setChecked
-2364  inlineResult  - Inline status chip shown next to an action button instead of a top-of-page
-2366  set
-2382  inputToken
-2387  gate
+1612  styles  - The Status Overview include re-renders on every poll. Returning a fresh
+1624  pill
+1628  setPill
+1635  icon
+1648  header
+1666  card
+1674  section
+1691  advancedPanel  - Advanced options belong to the section they modify. A square toggle in that
+1717  keyValueTable
+1726  fieldLabel
+1733  setBusy
+1772  errorMessage  - rpcd refuses a call the session's ACL does not cover. On its own its wording
+1781  execChecked
+1790  delay
+1796  pollAction  - Poll a key=value status command for one exact backend action id. A unique id
+1801  once
+1822  runAction  - Standard action lifecycle for every button:
+1850  runJob  - Start a detached backend action. The starter must return action_id=<id>
+1905  copyText
+1918  switchLabel
+1929  choiceWithCustom  - A finite set of safe presets with an explicit final Custom… branch. The
+1945  hasChoice
+1951  sync
+1957  setValue
+1981  multiChoiceWithCustom  - Multi-value counterpart used for detected firewall zones. Known values are
+2009  sync
+2014  setValue
+2043  toggleRow  - A labelled toggle row: title/description on the left, switch on the right.
+2058  netPick  - Selectable network card (modern replacement for a bare checkbox). Returns
+2068  setChecked
+2078  inlineResult  - Inline status chip shown next to an action button instead of a top-of-page
+2080  set
+2096  inputToken
+2101  gate

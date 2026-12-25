@@ -3,7 +3,7 @@
 'use strict';
 'require view';
 'require fs';
-'require ikev2-manager.shared-v23 as common';
+'require ikev2-manager.shared-v24 as common';
 
 // Shadow the global _() with the project translator for this module only;
 // see the note in shared.js about not replacing window._.
@@ -143,7 +143,7 @@ function serviceChip(record, selected) {
 		broad ? E('span', {
 			'class': 'ikev2-chip-mark',
 			'title': _('Broad — may also route unrelated sites')
-		}, [ '⚠' ]) : '',
+		}, [ '!' ]) : '',
 		ipNetworks ? E('span', {
 			'class': 'ikev2-chip-mark',
 			'title': _('Includes direct service IP networks')
@@ -1050,19 +1050,19 @@ return view.extend({
 
 		var domainsContent = E('div', {}, [
 			common.section(_('Iranian destinations via WAN'),
-				_('Iranian domain suffixes from the packaged Iran-v2ray-rules snapshot use WAN before VPN rules. No IP ranges are bundled. The snapshot works offline and is updated with application releases.'),
+				_('Iranian domain suffixes and public IPv4/IPv6 networks from the packaged Iran-v2ray-rules snapshot use WAN before VPN rules. The snapshot works offline and is updated with application releases.'),
 				E('div', {}, [
 					common.toggleRow(iranToggle,
 						_('Send Iranian destinations directly'),
 						_('Applies to matching Iranian domains and IP networks; other destinations keep their existing routing.'),
 						iranResult.node),
 					E('p', { 'class': 'ikev2-note' }, [
-						_('Current lists: %s domains, %s IP networks.').format(iranStatus.domains || '0', iranStatus.cidrs || '0')
+						_('Current lists: %s domains, %s IP networks').format(iranStatus.domains || '0', iranStatus.cidrs || '0')
 					]),
-					E('details', { 'class': 'ikev2-advanced', 'style': 'margin-top:1rem' }, [
+					E('details', { 'class': 'ikev2-advanced', 'style': 'margin-top:16px' }, [
 						E('summary', {}, [ _('Your own additions') ]),
 						E('p', { 'class': 'ikev2-note' }, [
-							_('One entry per line: a domain name, or an IP network in CIDR form. These are merged into the bundled domains and are kept across upgrades. Private, reserved and documentation ranges are refused.')
+							_('One entry per line: a domain name, or an IP network in CIDR form. These are merged into the bundled lists and are kept across upgrades. Private, reserved and documentation ranges are refused.')
 						]),
 						iranExtraArea,
 						E('div', { 'class': 'ikev2-actions' }, [
@@ -1084,13 +1084,13 @@ return view.extend({
 							engineButton
 						])
 					]),
-					E('div', { 'style': 'margin-top:1rem' }, [
+					E('div', { 'style': 'margin-top:16px' }, [
 						common.toggleRow(routerTraffic,
 							_('Route router services by domain policy'),
 							_('In Reliable mode, selected domains requested by services on this router use the outbound tunnel. Tunnel transport and local management addresses remain direct.'),
 							routerTrafficResult.node)
 					]),
-					E('details', { 'class': 'ikev2-advanced', 'style': 'margin-top:1rem' }, [
+					E('details', { 'class': 'ikev2-advanced', 'style': 'margin-top:16px' }, [
 						E('summary', {}, [ _('Logging') ]),
 						E('div', { 'class': 'ikev2-form-grid ikev2-form-grid-compact' }, [
 							common.fieldLabel(_('FakeIP resolver log level'),
@@ -1102,7 +1102,7 @@ return view.extend({
 						]),
 						Number(routerStatus.system_log_size || 0) > 0 &&
 						Number(routerStatus.system_log_size || 0) < 512 ?
-							E('div', { 'class': 'ikev2-note warn', 'style': 'margin-top:.75rem' }, [
+							E('div', { 'class': 'ikev2-note warn', 'style': 'margin-top:12px' }, [
 								_('The system log buffer is only %s KiB. Keep the normal level at Warnings and use timed diagnostics for troubleshooting.').format(routerStatus.system_log_size)
 							]) : '',
 						logLevelResult.node,
@@ -1232,7 +1232,7 @@ return view.extend({
 					_('Choose how custom destinations and devices use the VPN.'),
 					policyPill),
 				domainsContent,
-				E('div', { 'class': 'ikev2-actions end', 'style': 'margin-top:1.1rem' }, [
+				E('div', { 'class': 'ikev2-actions end', 'style': 'margin-top:16px' }, [
 					saveResult.node,
 					saveBtn
 				])

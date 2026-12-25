@@ -25,6 +25,7 @@ printf 'domains=domains\ndomains.iran_direct=0\ndomains.engine=nftset\n' >"$work
 printf 'config=pbr\n' >"$work/config/pbr"
 export PATH="$work/bin:$PATH" TEST_UCI_STUB="$root/scripts/uci-stub.sh" UCI_STUB_DIR="$work/config"
 export IKEV2_IRAN_DIR="$work/etc" IKEV2_IRAN_BUNDLE="$root/luci-ikev2-domains/iran/domains.lst"
+export IKEV2_IRAN_CIDR_BUNDLE="$root/luci-ikev2-domains/iran/cidrs.lst"
 export IKEV2_IRAN_STATUS="$work/status" IKEV2_IRAN_LOCK="$work/lock"
 export IKEV2_RUNTIME_LIB_DIR="$root/ikev2-manager-runtime/lib" IKEV2_ACTION_LOCK="$work/action.lock" IKEV2_ACTION_LOCK_STATUS="$work/action.status"
 export IKEV2_IRAN_PBR_INIT="$work/bin/pbr" TEST_RESTARTS="$work/restarts"
@@ -32,12 +33,18 @@ run() { sh "$root/ikev2-manager-runtime/ikev2-iran-direct.sh" "$@"; }
 run _run update enable >/dev/null
 grep -Fxq state=ok "$work/status"
 cmp "$IKEV2_IRAN_BUNDLE" "$work/etc/iran-domains.txt"
-[ ! -s "$work/etc/iran-cidrs.txt" ]
+cmp "$IKEV2_IRAN_CIDR_BUNDLE" "$work/etc/iran-cidrs.txt"
+for private_cidr in 10.202.10.10/31 172.29.0.100/32 192.168.204.48/28; do
+	if grep -Fxq "$private_cidr" "$work/etc/iran-cidrs.txt"; then
+		echo "Private CIDR leaked into Iran direct set: $private_cidr" >&2; exit 1
+	fi
+done
 [ ! -d "$work/lock" ] && [ ! -d "$work/action.lock" ]
 [ "$(uci -q get ikev2-manager.domains.iran_direct)" = 1 ]
-# The status path is available offline and reports the packaged domain count.
+# The status path is available offline and reports the packaged domain and CIDR counts.
 run status >"$work/report"
-grep -Fxq 'cidrs=0' "$work/report"
+grep -Fxq 'domains=57559' "$work/report"
+grep -Fxq 'cidrs=2739' "$work/report"
 # A failed routing transition preserves the previous setting and releases locks.
 TEST_PBR_FAIL=1 run _run disable failure >/dev/null
 grep -Fxq state=error "$work/status"

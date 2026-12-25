@@ -49,13 +49,13 @@ carries a version suffix - see `luci-ikev2-manager/AGENTS.md` for why.
 
 | page | source | installed as |
 | --- | --- | --- |
-| Overview | `luci-ikev2-manager/setup.js` | `view/ikev2-manager/setup-v15.js` |
-| Outbound Tunnel | `luci-ikev2-manager/client.js` | `view/ikev2-manager/client-v15.js` |
-| Policy Routing | `luci-ikev2-domains/editor.js` | `view/ikev2-domains/editor-v17.js` |
-| Status widget | `luci-ikev2-manager/status-widget.js` | `view/status/include/06_ikev2-manager-v2.js` |
+| Overview | `luci-ikev2-manager/setup.js` | `view/ikev2-manager/setup-v16.js` |
+| Outbound Tunnel | `luci-ikev2-manager/client.js` | `view/ikev2-manager/client-v16.js` |
+| Policy Routing | `luci-ikev2-domains/editor.js` | `view/ikev2-domains/editor-v18.js` |
+| Status widget | `luci-ikev2-manager/status-widget.js` | `view/status/include/06_ikev2-manager-v3.js` |
 
 `luci-ikev2-manager/shared.js` is the English design system and
-the action lifecycle used by all of them; it installs as `shared-v23.js`.
+the action lifecycle used by all of them; it installs as `shared-v24.js`.
 `luci-ikev2-manager/menu.json` wires the pages, `acl.json` grants every helper
 call and input-file write.
 

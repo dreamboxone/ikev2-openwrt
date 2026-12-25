@@ -29,11 +29,24 @@ EOF
 	: >"$packageDnsmasqFile"
 }
 run_include() {
-	sh -eu -c 'nft() { printf "%s\n" "$*" >>"$nftTempFile"; }; . "$TEST_IRAN_INCLUDE"'
+	sh -eu -c 'nft() { if [ "${1:-}" = -f ]; then cat "$2" >>"$TEST_NFT_BATCH"; else printf "%s\n" "$*" >>"$nftTempFile"; fi; }; . "$TEST_IRAN_INCLUDE"'
 }
+export TEST_NFT_BATCH="$work/nft-batch.nft"
+: >"$TEST_NFT_BATCH"
 reset_rules
 run_include
 grep -Fxq 'nftset=/ir/4#inet#fw4#pbr_wan_4_dst_ip_user,6#inet#fw4#pbr_wan_6_dst_ip_user' "$packageDnsmasqFile"
+[ ! -s "$TEST_NFT_BATCH" ]
+# Populate IPv4 and IPv6 CIDRs and verify atomic batched nft -f loading.
+printf '%s\n' 2.144.0.0/14 5.22.0.0/17 2a14:9b00::/29 >"$work/iran/iran-cidrs.txt"
+reset_rules
+: >"$TEST_NFT_BATCH"
+run_include
+grep -Fxq 'add element inet fw4 pbr_wan_4_dst_ip_user { 2.144.0.0/14, 5.22.0.0/17 }' "$TEST_NFT_BATCH"
+grep -Fxq 'add element inet fw4 pbr_wan_6_dst_ip_user { 2a14:9b00::/29 }' "$TEST_NFT_BATCH"
+: >"$work/iran/iran-cidrs.txt"
+reset_rules
+run_include
 python3 - "$nftTempFile" <<'PY'
 import re, sys
 from pathlib import Path

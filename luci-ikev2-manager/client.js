@@ -4,7 +4,7 @@
 'require view';
 'require fs';
 'require poll';
-'require ikev2-manager.shared-v23 as common';
+'require ikev2-manager.shared-v24 as common';
 
 // Shadow the global _() with the project translator for this module only;
 // see the note in shared.js about not replacing window._.
@@ -501,6 +501,445 @@ function runManagerJob(button, result, args, busy, success, failure, timeout, on
 	});
 }
 
+var WINDSCRIBE_HOST_SUFFIX = '-ike.whiskergalaxy.com';
+var WINDSCRIBE_COUNTRIES = [
+	['AL',"Albania",[["Tirana","Besa","tia-283"],["Tirana","Fergese","tia-423"]]],
+	['AQ',"Antarctica",[["Troll","Station","wfr-332"]]],
+	['AR',"Argentina",[["Buenos Aires","Tango","eze-278"],["Buenos Aires","Yerba Mate","eze-451"]]],
+	['AU',"Australia",[["Adelaide","Lofty","adl-354"],["Adelaide","Oval","adl-319"],["Brisbane","Bad Koala","bne-225"],["Brisbane","Good Koala","bne-357"],["Melbourne","Port Phillip","mel-356"],["Melbourne","Yarra","mel-224"],["Perth","Herdsman","per-355"],["Perth","Kings Park","per-223"],["Sydney","Eshay","syd-226"],["Sydney","Squidney","syd-243"]]],
+	['AT',"Austria",[["Vienna","Couch of Freud","vie-308"],["Vienna","Hofburg","vie-87"]]],
+	['BE',"Belgium",[["Brussels","Funfrites","bru-431"],["Brussels","Guildhouse","bru-99"]]],
+	['BA',"Bosnia & Herzegovina",[["Novi Travnik","Pisanica","sjj-410"],["Sarajevo","Burek","sjj-286"]]],
+	['BR',"Brazil",[["Sao Paulo","Mercadao","gru-231"],["Sao Paulo","Pinacoteca","gru-165"]]],
+	['BG',"Bulgaria",[["Sofia","Nevski","sof-100"],["Sofia","Vitoshka","sof-437"]]],
+	['CA',"Canada",[["Calgary","Chinook","yyc-439"],["Calgary","Saddledome","yyc-470"],["Halifax","Crosby","yhz-386"],["Montreal","Bagel Poutine","yul-316"],["Montreal","Expo 67","yul-359"],["Toronto","Comfort Zone","yyz-197"],["Toronto","Maple Leaks","yyz-72"],["Toronto","Spydome","yyz-489"],["Vancouver","Stanley","yvr-124"],["Vancouver","Vansterdam","yvr-311"],["Winnipeg","The Forks","ywg-465"]]],
+	['CL',"Chile",[["Santiago","Cueca","scl-373"]]],
+	['CO',"Colombia",[["Bogota","Rololandia","bog-360"]]],
+	['HR',"Croatia",[["Zagreb","Tkalciceva","zag-252"]]],
+	['CY',"Cyprus",[["Limassol","Amathusia","qli-432"],["Nicosia","Blue Lagoon","lca-320"]]],
+	['CZ',"Czech Republic",[["Prague","Staromak","prg-88"],["Prague","Vltava","prg-338"]]],
+	['DK',"Denmark",[["Copenhagen","Hyggenhagen","cph-429"],["Copenhagen","LEGO","cph-153"]]],
+	['EC',"Ecuador",[["Quito","Cuy","uio-385"]]],
+	['SV',"El Salvador",[["San Salvador","HODL","sal-448"]]],
+	['EE',"Estonia",[["Tallinn","Digital Bromad","tll-299"]]],
+	['FI',"Finland",[["Helsinki","Sauna","hel-98"],["Helsinki","Tram","hel-186"]]],
+	['FR',"France",[["Bordeaux","Cite du Vin","bod-462"],["Marseille","La Marseillaise","mrs-411"],["Paris","Jardin","cdg-342"],["Paris","Seine","cdg-103"]]],
+	['GE',"Georgia",[["Tbilisi","Ghvino","tbs-387"]]],
+	['DE',"Germany",[["Berlin","Berghain","ber-449"],["Frankfurt","Sausage Party","fra-113"],["Frankfurt","Wurstchen","fra-228"]]],
+	['GR',"Greece",[["Athens","Odeon","ath-247"]]],
+	['GT',"Guatemala",[["Guatemala City","Pepian","gua-446"]]],
+	['HK',"Hong Kong",[["Hong Kong","Phooey","hkg-189"],["Hong Kong","Victoria","hkg-26"]]],
+	['HU',"Hungary",[["Budapest","Danube","bud-90"],["Budapest","Goulash","bud-438"]]],
+	['IS',"Iceland",[["Reykjavik","Fuzzy Pony","kef-121"],["Reykjavik","Reyka","kef-344"]]],
+	['IN',"India",[["Fake Mumbai","Mayanagri","bom-457"],["Mumbai","Old Spice","bom-372"]]],
+	['ID',"Indonesia",[["Bali","Pulau Dewata","dps-464"],["Jakarta","Ancol","cgk-416"],["Jakarta","Indomie","cgk-484"],["Jakarta","Old Town","cgk-391"],["Surabaya","Nasi Goreng","sub-454"]]],
+	['IE',"Ireland",[["Dublin","Dullahan","dub-370"],["Dublin","Grafton","dub-400"]]],
+	['IL',"Israel",[["Ashdod","Yam Park","tlv-218"],["Tel Aviv","Jaffa","tlv-475"]]],
+	['IT',"Italy",[["Milan","Duomo","mxp-318"],["Milan","Galleria","mxp-110"],["Palermo","Sicilicious","pmo-428"]]],
+	['JP',"Japan",[["Tokyo","Shinkansen","hnd-148"],["Tokyo","Wabi-sabi","hnd-287"]]],
+	['KE',"Kenya",[["Nairobi","Matatu","nbo-474"]]],
+	['LV',"Latvia",[["Riga","Saeima","rix-398"]]],
+	['LT',"Lithuania",[["Vilnius","Neris","vno-378"]]],
+	['LU',"Luxembourg",[["Luxembourg","Tax Shelter","lux-152"]]],
+	['MY',"Malaysia",[["Kuala Lumpur","Perdana","kul-270"]]],
+	['MX',"Mexico",[["Queretaro","Aqueduct","qro-420"]]],
+	['MD',"Moldova",[["Chisinau","Dendrarium","kiv-210"]]],
+	['NL',"Netherlands",[["Amsterdam","Stolen Cheese","ams-466"],["Amsterdam","Stroopwafel","ams-120"],["Amsterdam","Tulip","ams-193"]]],
+	['NZ',"New Zealand",[["Auckland","Hauraki","akl-352"],["Auckland","Parnell","akl-251"]]],
+	['NG',"Nigeria",[["Lagos","Lekki","los-435"]]],
+	['MK',"North Macedonia",[["Skopje","Ajvar","skp-477"],["Skopje","Vardar","skp-339"]]],
+	['NO',"Norway",[["Oslo","Fjord","osl-169"],["Oslo","Rakfisk","osl-433"]]],
+	['PA',"Panama",[["Panama City","Papers","pty-358"]]],
+	['PY',"Paraguay",[["Asuncion","Chipa","asu-447"]]],
+	['PE',"Peru",[["Lima","Amaru","lim-367"]]],
+	['PH',"Philippines",[["Manila","Hotdog","mnl-365"]]],
+	['PL',"Poland",[["Gdansk","Motlawa","waw-85"],["Warsaw","Curie","waw-237"],["Warsaw","Vistula","waw-309"]]],
+	['PT',"Portugal",[["Lisbon","Bairro","lis-249"]]],
+	['RO',"Romania",[["Bucharest","No Vampires","otp-105"],["Bucharest","Noctropolis","otp-430"]]],
+	['RU',"Russia",[["Fake St Petersburg","Hermitage","led-265"]]],
+	['RS',"Serbia",[["Belgrade","Rakia","beg-288"]]],
+	['SG',"Singapore",[["Singapore","Laksa","sin-170"],["Singapore","Marina Bay","sin-235"],["Singapore","SMRT","sin-241"]]],
+	['SK',"Slovakia",[["Bratislava","Devin Castle","bts-213"]]],
+	['SI',"Slovenia",[["Ljubljana","Melania","lju-441"]]],
+	['ZA',"South Africa",[["Johannesburg","District 69","jnb-164"],["Johannesburg","Lindfield","jnb-232"],["Johannesburg","Springbok","jnb-409"]]],
+	['KR',"South Korea",[["Seoul","Hangang","icn-362"],["Seoul","Namsan","icn-399"]]],
+	['ES',"Spain",[["Barcelona","Batllo","bcn-239"],["Madrid","Plaza Mayor","mad-427"],["Madrid","Prado","mad-115"]]],
+	['SE',"Sweden",[["Stockholm","Djurgarden","arn-234"],["Stockholm","Fika","arn-476"],["Stockholm","Ikea","arn-159"],["Stockholm","Syndrome","arn-30"]]],
+	['CH',"Switzerland",[["Zurich","Alphorn","zrh-112"],["Zurich","Altstadt","zrh-264"],["Zurich","Lindenhof","zrh-317"]]],
+	['TW',"Taiwan",[["Taipei","Datong","tpe-314"],["Taipei","Tianlong","tpe-483"]]],
+	['TH',"Thailand",[["Bangkok","Happy Ending","bkk-245"],["Bangkok","Lumphini","bkk-415"],["Bangkok","Wat Pho","bkk-137"]]],
+	['TR',"Turkey",[["Istanbul","Lygos","ist-405"]]],
+	['UA',"Ukraine",[["Kyiv","Slava","kbp-383"]]],
+	['AE',"United Arab Emirates",[["Dubai","Khalifa","dxb-304"]]],
+	['GB',"United Kingdom",[["Edinburgh","Keeper Willie","edi-369"],["London","1984","lhr-341"],["London","Biscuits","lhr-335"],["London","Crumpets","lhr-171"],["Manchester","City","man-450"],["Manchester","United","man-126"]]],
+	['US',"United States",[["Ashburn","Bles Park","iad-481"],["Ashburn","Cloud City","iad-459"],["Atlanta","Magic City","atl-109"],["Atlanta","Peachtree","atl-156"],["Atlanta","Piedmont","atl-331"],["Bend","Oregon Trail","pdx-302"],["Boston","Harvard","bos-408"],["Boston","MIT","bos-298"],["Buffalo","Bill","buf-281"],["Charlotte","Moonshine Run","clt-303"],["Chicago","Bulls","ord-472"],["Chicago","Cub","ord-63"],["Chicago","Green Mill","ord-479"],["Chicago","Wrigley","ord-323"],["Cleveland","King James","cle-146"],["Dallas","BBQ","dfw-192"],["Dallas","Grassy Knoll","dfw-414"],["Dallas","Ranch","dfw-86"],["Denver","Mile High","den-145"],["Denver","Nuggets","den-452"],["Detroit","Coney Dog","dtw-368"],["Houston","Space City","iah-424"],["Kansas City","Barbecue","mci-444"],["Kansas City","Glinda","mci-371"],["Las Vegas","Casino","las-183"],["Los Angeles","Cube","lax-321"],["Los Angeles","Dogg","lax-107"],["Los Angeles","Lamar","lax-310"],["Miami","Florida Man","mia-326"],["Miami","Snow","mia-206"],["Miami","Vice","mia-140"],["Monticello","Butter Cow","mxo-488"],["New Jersey","Situation","ewr-181"],["New York","Big Apple","jfk-480"],["New York","Empire","jfk-106"],["New York","Inside Job","jfk-384"],["New York","Insomnia","jfk-330"],["Philadelphia","Fresh Prince","phl-348"],["Philadelphia","Sunny","phl-413"],["Phoenix","Copper Cactus","phx-325"],["Raleigh","Belt Buckle","rdu-460"],["Salt Lake City","Missionary","slc-442"],["San Francisco","Sanitation","sfo-329"],["San Jose","Santana","sjc-337"],["Santa Clara","Vaporware","sjc-333"],["Seattle","Cobain","sea-290"],["Seattle","Cornell","sea-221"],["Seattle","Hendrix","sea-182"],["South Bend","Hawkins","sbn-388"],["Tampa","Big Guava","tpa-468"],["Tampa","Cuban Sandwich","tpa-349"],["Washington DC","Trade War","was-324"]]],
+	['UY',"Uruguay",[["Montevideo","Gaucho","mvd-469"]]],
+	['VN',"Vietnam",[["Hanoi","Red River","han-122"],["Hanoi","Train Street","han-458"]]],
+];
+
+function flagH(a, b, c) {
+	return c ?
+		'<rect width="24" height="5.4" fill="' + a + '"/><rect y="5.3" width="24" height="5.4" fill="' + b + '"/><rect y="10.6" width="24" height="5.4" fill="' + c + '"/>' :
+		'<rect width="24" height="8" fill="' + a + '"/><rect y="8" width="24" height="8" fill="' + b + '"/>';
+}
+
+function flagV(a, b, c) {
+	return '<rect width="8" height="16" fill="' + a + '"/><rect x="8" width="8" height="16" fill="' + b + '"/><rect x="16" width="8" height="16" fill="' + c + '"/>';
+}
+
+function flagNordic(bg, outer, inner) {
+	return '<rect width="24" height="16" fill="' + bg + '"/>' +
+		'<rect x="6.5" width="4" height="16" fill="' + outer + '"/><rect y="6" width="24" height="4" fill="' + outer + '"/>' +
+		(inner ? '<rect x="7.5" width="2" height="16" fill="' + inner + '"/><rect y="7" width="24" height="2" fill="' + inner + '"/>' : '');
+}
+
+function flagUnionCanton(bg, extra) {
+	return '<rect width="24" height="16" fill="' + bg + '"/>' +
+		'<g><rect width="12" height="8" fill="#012169"/>' +
+		'<path d="M0 0L12 8M12 0L0 8" stroke="#fff" stroke-width="1.8"/>' +
+		'<path d="M0 0L12 8M12 0L0 8" stroke="#c8102e" stroke-width=".8"/>' +
+		'<path d="M6 0V8M0 4H12" stroke="#fff" stroke-width="2.6"/>' +
+		'<path d="M6 0V8M0 4H12" stroke="#c8102e" stroke-width="1.4"/></g>' + extra;
+}
+
+// Inline geometric SVG flags render consistently on every OS, including Windows
+// browsers where regional-indicator flag emojis degrade to two-letter codes.
+var FLAG_SVG = {
+	AE: flagH('#00732f', '#fff', '#111') + '<rect width="6" height="16" fill="#ff0000"/>',
+	AL: '<rect width="24" height="16" fill="#e41e20"/><path d="M12 3.6l1.1 1.4 1.8-.3-.8 1.6 1.5 1.1-1.7.7.6 1.6-1.4-.4-1.1 3-1.1-3-1.4.4.6-1.6-1.7-.7 1.5-1.1-.8-1.6 1.8.3z" fill="#111"/>',
+	AQ: '<rect width="24" height="16" fill="#1b5ea8"/><path d="M9.5 4.2l3.8.5 2.5 2.7-.5 3.6-3.2 1.8-3.4-1.4-.8-3.2 1.2-1.8z" fill="#fff"/>',
+	AR: flagH('#74acdf', '#fff', '#74acdf') + '<circle cx="12" cy="8" r="2" fill="#f6b40e"/>',
+	AT: flagH('#ed2939', '#fff', '#ed2939'),
+	AU: flagUnionCanton('#00008b', '<circle cx="6" cy="12" r="1.4" fill="#fff"/><circle cx="18" cy="4" r=".9" fill="#fff"/><circle cx="20.5" cy="7.5" r=".9" fill="#fff"/><circle cx="18" cy="11.5" r=".9" fill="#fff"/><circle cx="15.5" cy="8.2" r=".9" fill="#fff"/><circle cx="19.2" cy="9.2" r=".5" fill="#fff"/>'),
+	BA: '<rect width="24" height="16" fill="#002395"/><polygon points="5,0 21,0 21,16" fill="#fecb00"/><g fill="#fff"><circle cx="6" cy="2" r=".7"/><circle cx="8" cy="4" r=".7"/><circle cx="10" cy="6" r=".7"/><circle cx="12" cy="8" r=".7"/><circle cx="14" cy="10" r=".7"/><circle cx="16" cy="12" r=".7"/><circle cx="18" cy="14" r=".7"/></g>',
+	BE: flagV('#111', '#fdda24', '#ef3340'),
+	BG: flagH('#fff', '#00966e', '#d62612'),
+	BR: '<rect width="24" height="16" fill="#009c3b"/><polygon points="12,2 21.5,8 12,14 2.5,8" fill="#ffdf00"/><circle cx="12" cy="8" r="3.2" fill="#002776"/><path d="M9 7.3q3 1.4 6 .2" fill="none" stroke="#fff" stroke-width=".8"/>',
+	CA: '<rect width="24" height="16" fill="#fff"/><rect width="6" height="16" fill="#ff0000"/><rect x="18" width="6" height="16" fill="#ff0000"/><path d="M12 3.2l.9 2.3 1.8-.4-.8 2 1.8.8-.7.9.3 1.2-2.2-.3-.1 1.7-.7.1v1.7h-.6v-1.7l-.7-.1-.1-1.7-2.2.3.3-1.2-.7-.9 1.8-.8-.8-2 1.8.4z" fill="#ff0000"/>',
+	CH: '<rect width="24" height="16" fill="#d52b1e"/><rect x="10.2" y="3" width="3.6" height="10" fill="#fff"/><rect x="7" y="6.2" width="10" height="3.6" fill="#fff"/>',
+	CL: flagH('#fff', '#d52b1e') + '<rect width="8" height="8" fill="#0039a6"/><polygon points="4,1.7 4.7,3.6 6.7,3.6 5.1,4.8 5.7,6.7 4,5.5 2.3,6.7 2.9,4.8 1.3,3.6 3.3,3.6" fill="#fff"/>',
+	CO: '<rect width="24" height="8" fill="#fcd116"/><rect y="8" width="24" height="4" fill="#003893"/><rect y="12" width="24" height="4" fill="#ce1126"/>',
+	CY: '<rect width="24" height="16" fill="#fff"/><path d="M7.5 8.5l2.5-1.2 3.2-1 2.2-1.8 1.1.3-1.4 2.2-1.6 1.5-2.6.8-2.8-.2z" fill="#d57800"/><path d="M8.5 11.5q3.5 1.8 7 0" fill="none" stroke="#4e5b31" stroke-width="1"/>',
+	CZ: flagH('#fff', '#d7141a') + '<polygon points="0,0 12,8 0,16" fill="#11457e"/>',
+	DE: flagH('#111', '#dd0000', '#ffce00'),
+	DK: flagNordic('#c8102e', '#fff'),
+	EC: '<rect width="24" height="8" fill="#ffdd00"/><rect y="8" width="24" height="4" fill="#034ea2"/><rect y="12" width="24" height="4" fill="#ed1c24"/><circle cx="12" cy="8" r="1.7" fill="#c9a227"/>',
+	EE: flagH('#0072ce', '#111', '#fff'),
+	ES: '<rect width="24" height="16" fill="#aa151b"/><rect y="4" width="24" height="8" fill="#f1bf00"/><rect x="5.5" y="6.2" width="2.4" height="3.6" rx=".6" fill="#aa151b"/>',
+	FI: flagNordic('#fff', '#003580'),
+	FR: flagV('#002395', '#fff', '#ed2939'),
+	GB: '<rect width="24" height="16" fill="#012169"/><path d="M0 0L24 16M24 0L0 16" stroke="#fff" stroke-width="3.2"/><path d="M0 0L24 16M24 0L0 16" stroke="#c8102e" stroke-width="1.4"/><path d="M12 0V16M0 8H24" stroke="#fff" stroke-width="5"/><path d="M12 0V16M0 8H24" stroke="#c8102e" stroke-width="2.8"/>',
+	GE: '<rect width="24" height="16" fill="#fff"/><path d="M12 0V16M0 8H24" stroke="#ff0000" stroke-width="3"/><g fill="#ff0000"><rect x="4.6" y="2.2" width="1.2" height="3.2"/><rect x="3.6" y="3.2" width="3.2" height="1.2"/><rect x="18.2" y="2.2" width="1.2" height="3.2"/><rect x="17.2" y="3.2" width="3.2" height="1.2"/><rect x="4.6" y="10.6" width="1.2" height="3.2"/><rect x="3.6" y="11.6" width="3.2" height="1.2"/><rect x="18.2" y="10.6" width="1.2" height="3.2"/><rect x="17.2" y="11.6" width="3.2" height="1.2"/></g>',
+	GR: '<rect width="24" height="16" fill="#0d5eaf"/><g fill="#fff"><rect y="1.8" width="24" height="1.8"/><rect y="5.4" width="24" height="1.8"/><rect y="9" width="24" height="1.8"/><rect y="12.6" width="24" height="1.8"/></g><rect width="9" height="9" fill="#0d5eaf"/><rect x="3.6" width="1.8" height="9" fill="#fff"/><rect y="3.6" width="9" height="1.8" fill="#fff"/>',
+	GT: flagV('#4997d0', '#fff', '#4997d0') + '<circle cx="12" cy="8" r="1.7" fill="#77a35a"/>',
+	HK: '<rect width="24" height="16" fill="#de2910"/><g fill="#fff"><circle cx="12" cy="5.5" r="1.8"/><circle cx="14.4" cy="7.3" r="1.8"/><circle cx="13.5" cy="10.1" r="1.8"/><circle cx="10.5" cy="10.1" r="1.8"/><circle cx="9.6" cy="7.3" r="1.8"/></g><circle cx="12" cy="8" r="1.3" fill="#de2910"/>',
+	HR: flagH('#ff0000', '#fff', '#171796') + '<rect x="10" y="5.2" width="4" height="4.8" fill="#ff0000"/><rect x="11.3" y="5.2" width="1.4" height="1.6" fill="#fff"/><rect x="10" y="6.8" width="1.3" height="1.6" fill="#fff"/><rect x="12.7" y="6.8" width="1.3" height="1.6" fill="#fff"/><rect x="11.3" y="8.4" width="1.4" height="1.6" fill="#fff"/>',
+	HU: flagH('#cd2a3e', '#fff', '#436f4d'),
+	ID: flagH('#ff0000', '#fff'),
+	IE: flagV('#169b62', '#fff', '#ff883e'),
+	IL: '<rect width="24" height="16" fill="#fff"/><rect y="1.6" width="24" height="2.2" fill="#0038b8"/><rect y="12.2" width="24" height="2.2" fill="#0038b8"/><polygon points="12,5 14.6,9.5 9.4,9.5" fill="none" stroke="#0038b8" stroke-width=".9"/><polygon points="12,11 14.6,6.5 9.4,6.5" fill="none" stroke="#0038b8" stroke-width=".9"/>',
+	IN: flagH('#ff9933', '#fff', '#138808') + '<circle cx="12" cy="8" r="1.9" fill="none" stroke="#000080" stroke-width=".7"/><circle cx="12" cy="8" r=".5" fill="#000080"/>',
+	IS: flagNordic('#02529c', '#fff', '#dc1e35'),
+	IT: flagV('#009246', '#fff', '#ce2b37'),
+	JP: '<rect width="24" height="16" fill="#fff"/><circle cx="12" cy="8" r="4.5" fill="#bc002d"/>',
+	KE: flagH('#111', '#bb0000', '#006600') + '<rect y="5" width="24" height=".9" fill="#fff"/><rect y="10.1" width="24" height=".9" fill="#fff"/><ellipse cx="12" cy="8" rx="1.6" ry="3.2" fill="#bb0000" stroke="#111" stroke-width=".5"/>',
+	KR: '<rect width="24" height="16" fill="#fff"/><path d="M12 4a4 4 0 0 1 0 8 2 2 0 0 1 0-4 2 2 0 0 0 0-4z" fill="#cd2e3a"/><path d="M12 12a4 4 0 0 1 0-8 2 2 0 0 1 0 4 2 2 0 0 0 0 4z" fill="#0047a0"/><g stroke="#111" stroke-width=".8"><path d="M4 3l2.2 1.5M4.8 2l2.2 1.5M17.8 4.5L20 3M17 3.5L19.2 2M4 13l2.2-1.5M4.8 14l2.2-1.5M17.8 11.5L20 13M17 12.5L19.2 14"/></g>',
+	LT: flagH('#fdb913', '#006a44', '#c1272d'),
+	LU: flagH('#ea141d', '#fff', '#00a3e0'),
+	LV: '<rect width="24" height="16" fill="#9e3039"/><rect y="6.4" width="24" height="3.2" fill="#fff"/>',
+	MD: flagV('#003da5', '#ffd100', '#cc092f') + '<rect x="10.8" y="6" width="2.4" height="3.8" rx=".5" fill="#7a4b1f"/>',
+	MK: '<rect width="24" height="16" fill="#d20000"/><g fill="#ffe600"><polygon points="0,0 3.5,0 12,8"/><polygon points="20.5,0 24,0 12,8"/><polygon points="0,16 3.5,16 12,8"/><polygon points="20.5,16 24,16 12,8"/><polygon points="10.6,0 13.4,0 12,8"/><polygon points="10.6,16 13.4,16 12,8"/><polygon points="0,6.6 0,9.4 12,8"/><polygon points="24,6.6 24,9.4 12,8"/><circle cx="12" cy="8" r="2.7" stroke="#d20000" stroke-width=".9"/></g>',
+	MX: flagV('#006847', '#fff', '#ce1126') + '<circle cx="12" cy="8" r="1.7" fill="#9a6b32"/>',
+	MY: '<rect width="24" height="16" fill="#cc0001"/><g fill="#fff"><rect y="2" width="24" height="1.5"/><rect y="5" width="24" height="1.5"/><rect y="8" width="24" height="1.5"/><rect y="11" width="24" height="1.5"/><rect y="14" width="24" height="1.5"/></g><rect width="12" height="8.5" fill="#010066"/><circle cx="5" cy="4.2" r="2.3" fill="#ffcc00"/><circle cx="5.8" cy="4.2" r="1.9" fill="#010066"/><circle cx="7.8" cy="4.2" r="1.1" fill="#ffcc00"/>',
+	NG: flagV('#008751', '#fff', '#008751'),
+	NL: flagH('#ae1c28', '#fff', '#21468b'),
+	NO: flagNordic('#ba0c2f', '#fff', '#00205b'),
+	NZ: flagUnionCanton('#00247d', '<circle cx="18.2" cy="3.6" r=".9" fill="#cc142b" stroke="#fff" stroke-width=".35"/><circle cx="20.6" cy="7" r=".9" fill="#cc142b" stroke="#fff" stroke-width=".35"/><circle cx="18.2" cy="12" r="1" fill="#cc142b" stroke="#fff" stroke-width=".35"/><circle cx="15.8" cy="7.5" r=".8" fill="#cc142b" stroke="#fff" stroke-width=".35"/>'),
+	PA: '<rect width="24" height="16" fill="#fff"/><rect x="12" width="12" height="8" fill="#d21034"/><rect y="8" width="12" height="8" fill="#005293"/><polygon points="6,2.2 6.5,3.7 8.1,3.7 6.8,4.6 7.3,6.1 6,5.2 4.7,6.1 5.2,4.6 3.9,3.7 5.5,3.7" fill="#005293"/><polygon points="18,10.2 18.5,11.7 20.1,11.7 18.8,12.6 19.3,14.1 18,13.2 16.7,14.1 17.2,12.6 15.9,11.7 17.5,11.7" fill="#d21034"/>',
+	PE: flagV('#d91023', '#fff', '#d91023'),
+	PH: flagH('#0038a8', '#ce1126') + '<polygon points="0,0 10.5,8 0,16" fill="#fff"/><circle cx="3.8" cy="8" r="1.8" fill="#fcd116"/>',
+	PL: flagH('#fff', '#dc143c'),
+	PT: '<rect width="9.6" height="16" fill="#006600"/><rect x="9.6" width="14.4" height="16" fill="#ff0000"/><circle cx="9.6" cy="8" r="2.7" fill="#ffdf00"/><rect x="8.6" y="6.8" width="2" height="2.4" rx=".4" fill="#d91023"/>',
+	PY: flagH('#d52b1e', '#fff', '#0038a8') + '<circle cx="12" cy="8" r="1.5" fill="none" stroke="#f6b40e" stroke-width=".8"/>',
+	RO: flagV('#002b7f', '#fcd116', '#ce1126'),
+	RS: flagH('#c6363c', '#0c4076', '#fff') + '<rect x="6" y="4.5" width="3.2" height="4.8" rx=".8" fill="#c6363c" stroke="#f6b40e" stroke-width=".5"/>',
+	RU: flagH('#fff', '#0039a6', '#d52b1e'),
+	SE: flagNordic('#006aa7', '#fecc00'),
+	SG: flagH('#ed2939', '#fff') + '<circle cx="5.2" cy="4" r="2.4" fill="#fff"/><circle cx="6.2" cy="4" r="2.1" fill="#ed2939"/><circle cx="8.2" cy="2.8" r=".45" fill="#fff"/><circle cx="9.6" cy="4" r=".45" fill="#fff"/><circle cx="8.2" cy="5.4" r=".45" fill="#fff"/>',
+	SI: flagH('#fff', '#005ce6', '#ed1c24') + '<rect x="4.5" y="3.5" width="2.6" height="3.2" rx=".6" fill="#005ce6" stroke="#fff" stroke-width=".4"/>',
+	SK: flagH('#fff', '#0b4ea2', '#ee1c25') + '<path d="M5 4.8h4v3.4c0 1.8-2 2.9-2 2.9s-2-1.1-2-2.9z" fill="#ee1c25" stroke="#fff" stroke-width=".5"/><path d="M7 5.6v3.8M5.8 7h2.4" stroke="#fff" stroke-width=".6"/>',
+	SV: flagH('#0f47af', '#fff', '#0f47af') + '<circle cx="12" cy="8" r="1.5" fill="#c9a227"/>',
+	TH: '<rect width="24" height="16" fill="#a51931"/><rect y="2.7" width="24" height="10.6" fill="#f4f5f8"/><rect y="5.3" width="24" height="5.4" fill="#2d2a4a"/>',
+	TR: '<rect width="24" height="16" fill="#e30a17"/><circle cx="9.5" cy="8" r="4" fill="#fff"/><circle cx="10.6" cy="8" r="3.2" fill="#e30a17"/><polygon points="15.2,6.2 15.8,7.6 17.3,7.6 16.1,8.5 16.5,9.9 15.2,9 13.9,9.9 14.3,8.5 13.1,7.6 14.6,7.6" fill="#fff"/>',
+	TW: '<rect width="24" height="16" fill="#fe0000"/><rect width="12" height="8" fill="#000095"/><circle cx="6" cy="4" r="2.2" fill="#fff"/>',
+	UA: flagH('#0057b7', '#ffd700'),
+	US: '<rect width="24" height="16" fill="#b22234"/><g fill="#fff"><rect y="1.23" width="24" height="1.23"/><rect y="3.69" width="24" height="1.23"/><rect y="6.15" width="24" height="1.23"/><rect y="8.62" width="24" height="1.23"/><rect y="11.08" width="24" height="1.23"/><rect y="13.54" width="24" height="1.23"/></g><rect width="10.2" height="8.62" fill="#3c3b6e"/><g fill="#fff"><circle cx="2" cy="1.8" r=".55"/><circle cx="4.2" cy="1.8" r=".55"/><circle cx="6.4" cy="1.8" r=".55"/><circle cx="8.6" cy="1.8" r=".55"/><circle cx="3.1" cy="3.6" r=".55"/><circle cx="5.3" cy="3.6" r=".55"/><circle cx="7.5" cy="3.6" r=".55"/><circle cx="2" cy="5.4" r=".55"/><circle cx="4.2" cy="5.4" r=".55"/><circle cx="6.4" cy="5.4" r=".55"/><circle cx="8.6" cy="5.4" r=".55"/><circle cx="3.1" cy="7.2" r=".55"/><circle cx="5.3" cy="7.2" r=".55"/><circle cx="7.5" cy="7.2" r=".55"/></g>',
+	UY: '<rect width="24" height="16" fill="#fff"/><g fill="#0038a8"><rect y="1.8" width="24" height="1.8"/><rect y="5.4" width="24" height="1.8"/><rect y="9" width="24" height="1.8"/><rect y="12.6" width="24" height="1.8"/></g><rect width="9" height="8.4" fill="#fff"/><circle cx="4.5" cy="4.2" r="2.2" fill="#fcd116"/>',
+	VN: '<rect width="24" height="16" fill="#da251d"/><polygon points="12,3.4 13.1,6.8 16.6,6.8 13.8,8.9 14.8,12.2 12,10.2 9.2,12.2 10.2,8.9 7.4,6.8 10.9,6.8" fill="#ffff00"/>',
+	ZA: '<rect width="24" height="8" fill="#de3831"/><rect y="8" width="24" height="8" fill="#002395"/><path d="M0 0L10.5 8L0 16M10.5 8H24" fill="none" stroke="#fff" stroke-width="5.2"/><path d="M0 0L10.5 8L0 16M10.5 8H24" fill="none" stroke="#007a4d" stroke-width="3.2"/><polygon points="0,2 7.2,8 0,14" fill="#111" stroke="#ffb612" stroke-width="1.2"/>'
+};
+
+function renderFlag(code) {
+	return E('<svg class="ikev2-flag" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true" focusable="false">' +
+		(FLAG_SVG[code] || '<rect width="24" height="16" fill="#64748b"/>') + '</svg>');
+}
+
+// Precompute hydrated server records, O(1) hostname lookup, and lowercase search text once.
+var WINDSCRIBE_BY_HOST = {};
+var WINDSCRIBE_LIST = WINDSCRIBE_COUNTRIES.map(function(entry) {
+	var code = entry[0];
+	var name = entry[1];
+	var servers = entry[2].map(function(srv) {
+		var host = srv[2] + WINDSCRIBE_HOST_SUFFIX;
+		var record = {
+			code: code,
+			country: name,
+			city: srv[0],
+			nick: srv[1],
+			label: srv[0] + ' — ' + srv[1],
+			host: host
+		};
+		WINDSCRIBE_BY_HOST[host] = record;
+		return record;
+	});
+	return {
+		code: code,
+		name: name,
+		servers: servers,
+		search: (code + ' ' + name + ' ' + servers.map(function(s) {
+			return s.city + ' ' + s.nick + ' ' + s.host;
+		}).join(' ')).toLowerCase()
+	};
+});
+
+function lookupWindscribeServer(rawHost) {
+	var first = String(rawHost || '').trim().split(/[\s,]+/)[0] || '';
+	return first ? (WINDSCRIBE_BY_HOST[first.toLowerCase()] || null) : null;
+}
+
+function buildServerPicker(initialAddress, initialRemoteId) {
+	var rawAddress = String(initialAddress || '').trim();
+	var rawRemoteId = String(initialRemoteId || '').trim();
+	var matched = lookupWindscribeServer(rawAddress);
+	var selectedCode = matched ? matched.code : '';
+	var selectedHost = matched ? matched.host : rawAddress;
+	var selectedRemoteId = matched ? matched.host : (rawRemoteId || rawAddress);
+	var isLegacy = !matched && rawAddress.length > 0;
+
+	var summary = E('div', { 'class': 'ikev2-server-summary' });
+	var searchInput = input('text', '', {
+		'placeholder': _('Search country or city'),
+		'autocomplete': 'off',
+		'aria-label': _('Search Windscribe servers')
+	});
+	var clearBtn = E('button', {
+		'type': 'button',
+		'class': 'ikev2-server-clear',
+		'title': _('Clear search'),
+		'aria-label': _('Clear search'),
+		'style': 'display:none'
+	}, [ '×' ]);
+	var countLabel = E('span', { 'class': 'ikev2-server-count' });
+	var countryGrid = E('div', {
+		'class': 'ikev2-country-grid',
+		'role': 'group',
+		'aria-label': _('Countries')
+	});
+	var emptyState = E('div', {
+		'class': 'ikev2-server-empty',
+		'style': 'display:none'
+	}, [ _('No matching countries or cities') ]);
+	var cityPanel = E('div', {
+		'class': 'ikev2-city-panel',
+		'style': 'display:none'
+	});
+
+	var countryButtons = {};
+	var countryItems = [];
+
+	function findCountry(code) {
+		for (var i = 0; i < WINDSCRIBE_LIST.length; i++)
+			if (WINDSCRIBE_LIST[i].code === code)
+				return WINDSCRIBE_LIST[i];
+		return null;
+	}
+
+	function updateSummary() {
+		var current = matched || (selectedHost ? WINDSCRIBE_BY_HOST[selectedHost.toLowerCase()] : null);
+		if (current) {
+			summary.className = 'ikev2-server-summary is-selected';
+			summary.replaceChildren(
+				E('div', { 'class': 'ikev2-server-summary-main' }, [
+					renderFlag(current.code),
+					E('span', {}, [ current.country ]),
+					E('span', { 'class': 'ikev2-server-summary-sub' }, [ current.label ])
+				]),
+				E('code', {}, [ current.host ])
+			);
+			return;
+		}
+		if (isLegacy && selectedHost) {
+			summary.className = 'ikev2-server-summary is-legacy';
+			summary.replaceChildren(
+				E('div', { 'class': 'ikev2-server-summary-main' }, [
+					common.pill(_('Saved'), 'warn'),
+					E('span', { 'class': 'ikev2-server-summary-sub' }, [
+						_('Current server is outside the Windscribe list. Pick a country below to switch.')
+					])
+				]),
+				E('code', {}, [ selectedHost ])
+			);
+			return;
+		}
+		summary.className = 'ikev2-server-summary';
+		summary.replaceChildren(
+			E('div', { 'class': 'ikev2-server-summary-main' }, [
+				E('span', { 'class': 'ikev2-server-summary-sub' }, [
+					_('No server selected. Choose a country below.')
+				])
+			])
+		);
+	}
+
+	function renderCityPanel(country) {
+		if (!country) {
+			cityPanel.style.display = 'none';
+			cityPanel.replaceChildren();
+			return;
+		}
+		var cityButtons = country.servers.map(function(srv) {
+			var active = srv.host === selectedHost;
+			var btn = E('button', {
+				'type': 'button',
+				'class': 'ikev2-city-btn' + (active ? ' selected' : ''),
+				'aria-pressed': active ? 'true' : 'false',
+				'data-host': srv.host,
+				'title': srv.host
+			}, [
+				E('span', { 'class': 'ikev2-city-btn-name' }, [ srv.label ]),
+				E('span', { 'class': 'ikev2-city-btn-host' }, [ srv.host ])
+			]);
+			btn.addEventListener('click', function() {
+				selectedHost = srv.host;
+				selectedRemoteId = srv.host;
+				matched = srv;
+				isLegacy = false;
+				cityButtons.forEach(function(other) {
+					var on = other === btn;
+					other.classList.toggle('selected', on);
+					other.setAttribute('aria-pressed', on ? 'true' : 'false');
+				});
+				updateSummary();
+			});
+			return btn;
+		});
+		cityPanel.style.display = '';
+		cityPanel.replaceChildren(
+			E('div', { 'class': 'ikev2-city-panel-head' }, [
+				E('span', { 'class': 'ikev2-city-panel-title' }, [
+					renderFlag(country.code),
+					E('span', {}, [ country.name ])
+				]),
+				E('span', { 'class': 'ikev2-server-count' }, [
+					country.servers.length === 1 ? _('1 server') :
+						_('%d servers').format(country.servers.length)
+				])
+			]),
+			E('div', { 'class': 'ikev2-city-grid' }, cityButtons)
+		);
+	}
+
+	function selectCountry(country) {
+		if (!country)
+			return;
+		if (selectedCode && countryButtons[selectedCode]) {
+			countryButtons[selectedCode].classList.remove('selected');
+			countryButtons[selectedCode].setAttribute('aria-pressed', 'false');
+		}
+		selectedCode = country.code;
+		countryButtons[selectedCode].classList.add('selected');
+		countryButtons[selectedCode].setAttribute('aria-pressed', 'true');
+		var existing = WINDSCRIBE_BY_HOST[selectedHost.toLowerCase()];
+		if (!existing || existing.code !== country.code) {
+			matched = country.servers[0];
+			selectedHost = matched.host;
+			selectedRemoteId = matched.host;
+		}
+		else {
+			matched = existing;
+		}
+		isLegacy = false;
+		renderCityPanel(country);
+		updateSummary();
+	}
+
+	function updateFilter() {
+		var query = (searchInput.value || '').trim().toLowerCase();
+		clearBtn.style.display = query ? '' : 'none';
+		var visibleCountries = 0;
+		var visibleServers = 0;
+		countryItems.forEach(function(item) {
+			var show = !query || item.country.search.indexOf(query) >= 0;
+			item.button.style.display = show ? '' : 'none';
+			if (show) {
+				visibleCountries++;
+				visibleServers += item.country.servers.length;
+			}
+		});
+		emptyState.style.display = visibleCountries ? 'none' : '';
+		countLabel.textContent = query ?
+			_('%d matching').format(visibleCountries) :
+			_('%d countries · %d servers').format(WINDSCRIBE_LIST.length, visibleServers);
+	}
+
+	WINDSCRIBE_LIST.forEach(function(country) {
+		var isSelected = country.code === selectedCode;
+		var btn = E('button', {
+			'type': 'button',
+			'class': 'ikev2-country-btn' + (isSelected ? ' selected' : ''),
+			'data-country': country.code,
+			'aria-pressed': isSelected ? 'true' : 'false',
+			'title': country.name + ' (' + country.servers.length + ')'
+		}, [
+			renderFlag(country.code),
+			E('span', { 'class': 'ikev2-country-name' }, [ country.name ]),
+			E('span', { 'class': 'ikev2-country-count' }, [ String(country.servers.length) ])
+		]);
+		btn.addEventListener('click', function() { selectCountry(country); });
+		countryButtons[country.code] = btn;
+		countryItems.push({ country: country, button: btn });
+		countryGrid.appendChild(btn);
+	});
+	countryGrid.appendChild(emptyState);
+
+	searchInput.addEventListener('input', updateFilter);
+	clearBtn.addEventListener('click', function() {
+		searchInput.value = '';
+		updateFilter();
+		searchInput.focus();
+	});
+
+	updateFilter();
+	renderCityPanel(selectedCode ? findCountry(selectedCode) : null);
+	updateSummary();
+
+	return {
+		input: searchInput,
+		node: E('div', { 'class': 'ikev2-server-picker' }, [
+			summary,
+			E('div', { 'class': 'ikev2-server-search-row' }, [
+				E('div', { 'class': 'ikev2-server-search-wrap' }, [ searchInput, clearBtn ]),
+				countLabel
+			]),
+			countryGrid,
+			cityPanel
+		]),
+		address: function() { return selectedHost; },
+		remoteId: function() { return selectedRemoteId || selectedHost; },
+		selectCountry: function(code) { selectCountry(findCountry(code)); }
+	};
+}
+
 return view.extend({
 	load: function() {
 		return L.resolveDefault(fs.stat('/usr/sbin/swanmon'), null).then(function(ready) {
@@ -544,7 +983,10 @@ return view.extend({
 			};
 		}
 
+		var gatewayFlag = E('div', { 'class': 'ikev2-gateway-flag', 'style': 'display:none' });
+		var lastGatewayKey = '';
 		var gatewayCard = liveCard(_('Remote gateway'));
+		gatewayCard.node.insertBefore(gatewayFlag, gatewayCard.value);
 		var virtualCard = liveCard(_('Virtual IPv4'));
 		var trafficCard = liveCard(_('Current session'));
 		var accumulatedTrafficCard = liveCard(_('Total tunnel traffic'));
@@ -556,9 +998,29 @@ return view.extend({
 			common.setPill(rawModePill,
 				customMode ? _('Override active') : _('Generated'),
 				customMode ? 'warn' : 'good');
+			var liveId = outbound ? (outbound['remote-id'] || '') : (value.remote_id || '');
+			var liveHost = outbound ? (outbound['remote-host'] || '') : (value.remote_address || '');
+			var liveServer = outbound ?
+				(lookupWindscribeServer(liveId) || lookupWindscribeServer(liveHost)) :
+				lookupWindscribeServer(value.remote_address || value.remote_id);
+			var gatewayKey = liveServer ? liveServer.host : '';
+			if (gatewayKey !== lastGatewayKey) {
+				lastGatewayKey = gatewayKey;
+				if (liveServer) {
+					gatewayFlag.style.display = '';
+					gatewayFlag.replaceChildren(
+						renderFlag(liveServer.code),
+						E('span', {}, [ liveServer.country + ' · ' + liveServer.city ])
+					);
+				}
+				else {
+					gatewayFlag.style.display = 'none';
+					gatewayFlag.replaceChildren();
+				}
+			}
 			gatewayCard.value.textContent = outbound ? outbound['remote-host'] :
 				(value.remote_address || '-');
-			gatewayCard.detail.textContent = outbound ? outbound['remote-id'] : (value.remote_id || '');
+			gatewayCard.detail.textContent = liveId;
 			virtualCard.value.textContent = outbound && (outbound['local-vips'] || [])[0] || '-';
 			virtualCard.detail.textContent = child ?
 				_('Connected for %s').format(common.formatDuration(outbound.established)) : '';
@@ -598,10 +1060,7 @@ return view.extend({
 			return refreshClientState();
 		}, 5);
 		var enabled = input('checkbox', value.enabled);
-		var address = input('text', value.remote_address, {
-			'placeholder': _('IPv4 address or hostname')
-		});
-		var remoteId = input('text', value.remote_id);
+		var serverPicker = buildServerPicker(value.remote_address, value.remote_id);
 		var username = input('text', value.username, { 'autocomplete': 'off' });
 		var authMethodSelect = E('select', { 'class': 'cbi-input-select' }, [
 			E('option', { 'value': 'eap-mschapv2', 'selected': (value.auth_method || 'eap-mschapv2') === 'eap-mschapv2' ? '' : null }, [ 'EAP-MSCHAPv2' ]),
@@ -670,10 +1129,10 @@ return view.extend({
 			'placeholder': _('Leave blank to keep the current password'),
 			'autocomplete': 'new-password'
 		});
-		var addressField = connectionField('address', _('Remote address'), address,
-			_('VPN server hostname or IPv4 address.'));
-		var identityField = connectionField('identity', _('Remote identity'), remoteId,
-			_('Identity in the VPN server certificate.'));
+		var serverField = connectionField('server', _('Server location'), serverPicker.input,
+			_('Select a Windscribe country and server. Hostname and identity are set automatically.'),
+			serverPicker.node);
+		serverField.classList.add('ikev2-connection-field-wide');
 		var authField = connectionField('authentication', _('Authentication method'), authMethodSelect);
 		authField.classList.add('ikev2-connection-field-wide');
 		var usernameField = connectionField('username', _('EAP username'), username,
@@ -740,13 +1199,13 @@ return view.extend({
 			_('Reset to generated')
 		]);
 		var rawPanel = E('div', {
-			'style': 'display:none;margin-top:1rem'
+			'style': 'display:none;margin-top:16px'
 		}, [
 			E('div', { 'class': 'ikev2-note warn' }, [
 				_('Custom mode replaces the generated outbound connection. Credentials remain managed separately by the EAP fields above.')
 			]),
 			rawText,
-			E('div', { 'class': 'ikev2-actions end', 'style': 'margin-top:.7rem' }, [
+			E('div', { 'class': 'ikev2-actions end', 'style': 'margin-top:12px' }, [
 				rawResult.node,
 				rawReset,
 				rawSave
@@ -796,12 +1255,16 @@ return view.extend({
 					return validBootstrapEndpoint(endpoint) && /:53$/.test(endpoint);
 				}))
 					return Promise.reject(new Error(_('Tunnel DNS bootstrap requires IPv4 addresses on port 53.')));
+				var selectedAddress = serverPicker.address();
+				var selectedRemoteId = serverPicker.remoteId();
+				if (enabled.checked && !selectedAddress)
+					return Promise.reject(new Error(_('Select a Windscribe server location first.')));
 				var token = common.inputToken();
 				var payload = [
 				mode,
 				enabled.checked ? '1' : '0',
-				address.value.trim(),
-				remoteId.value.trim(),
+				selectedAddress,
+				selectedRemoteId,
 				username.value.trim(),
 				dpd.value(),
 				mtu.value(),
@@ -1281,7 +1744,7 @@ return view.extend({
 					_('Inspect the generated swanctl connection or replace it with a manually maintained profile.')
 				]),
 				rawPanel,
-				E('div', { 'class': 'ikev2-actions spread', 'style': 'margin-top:1rem' }, [
+				E('div', { 'class': 'ikev2-actions spread', 'style': 'margin-top:16px' }, [
 					rawModePill, rawToggle
 				])
 			])
@@ -1300,7 +1763,7 @@ return view.extend({
 							common.toggleRow(enabled, _('Enable client'),
 								_('Restore the connection after startup or a dropped tunnel.')),
 							E('div', { 'class': 'ikev2-connection-fields' }, [
-								addressField, identityField, authField,
+								serverField, authField,
 								usernameField, passwordField, certField, keyField
 							]),
 							connectionAdvanced.panel,

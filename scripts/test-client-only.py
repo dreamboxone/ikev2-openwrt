@@ -6,6 +6,7 @@ import json, os, re, subprocess, tarfile, tempfile
 ROOT=Path(__file__).resolve().parents[1]
 MIGRATE=ROOT/'ikev2-manager-runtime/ikev2-client-migrate.sh'
 BUNDLE=ROOT/'luci-ikev2-domains/iran/domains.lst'
+CIDR_BUNDLE=ROOT/'luci-ikev2-domains/iran/cidrs.lst'
 with tempfile.TemporaryDirectory() as directory:
     work=Path(directory); router=work/'root'; config=router/'etc/config'; config.mkdir(parents=True)
     binary=work/'bin'; binary.mkdir()
@@ -14,6 +15,7 @@ with tempfile.TemporaryDirectory() as directory:
     conns=router/'etc/swanctl/conf.d'; conns.mkdir(parents=True)
     shared=router/'usr/share/ikev2-domains'; shared.mkdir(parents=True)
     (shared/'iran-domains.txt').write_bytes(BUNDLE.read_bytes())
+    (shared/'iran-cidrs.txt').write_bytes(CIDR_BUNDLE.read_bytes())
     (config/'ikev2-manager').write_text('globals=globals\nglobals.schema_version=2\nglobals.configured=1\nserver=server\nserver.enabled=1\nserver.outbound_zone=clientvpn\nclient=client\nclient.enabled=1\nclient.remote_address=vpn.example.net\nclient.username=outbound-user\nclient.tunnel_dns_provider=google\nclient.tunnel_dns_upstream=https://dns.google/dns-query\ndomains=domains\ndomains.iran_direct=0\nold_user=user_policy\nold_user.username=old-user\n')
     (config/'firewall').write_text('ikev2pbr_in=zone\nikev2pbr_in.name=ikev2in\nikev2pbr_server=rule\nikev2access_lan=forwarding\nikev2pbr_out=zone\nikev2pbr_out.name=clientvpn\nforeign=rule\n')
     (config/'pbr').write_text('ikev2pbr_domains=policy\nikev2pbr_domains.src_addr=@br-lan @ipsec-in\npersonal=policy\npersonal.src_addr=@custom\n')
@@ -74,7 +76,7 @@ esac
     assert 'swanctl --terminate --ike ikev2-in --timeout 5' in calls
     assert 'swanctl --terminate --ike proxy-out' not in calls
     assert calls.index('fw4 -q reload')<calls.index('nft delete table inet ikev2_user_policy')
-    assert not (state/'iran-cidrs.txt').read_bytes()
+    assert (state/'iran-cidrs.txt').read_bytes()==CIDR_BUNDLE.read_bytes()
     assert (state/'iran-domains.txt').read_bytes()==BUNDLE.read_bytes()
     before=(settings,archive.read_bytes(),log.read_bytes())
     subprocess.run(['sh',str(MIGRATE)],env=env,check=True,capture_output=True)

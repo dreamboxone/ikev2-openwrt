@@ -14,25 +14,36 @@ iran_dnsmasq="${packageDnsmasqFile:-/var/run/pbr.dnsmasq}"
 awk '{ printf "nftset=/%s/4#inet#fw4#pbr_wan_4_dst_ip_user,6#inet#fw4#pbr_wan_6_dst_ip_user\n", $0 }' \
 	"$iran_dir/iran-domains.txt" >> "$iran_dnsmasq" || return 1
 
-for iran_family in 4 6; do
-	iran_batch=''
-	iran_count=0
-	while IFS= read -r iran_cidr; do
-		case "$iran_family:$iran_cidr" in
-			4:*:*) continue ;;
-			6:*.*) continue ;;
-		esac
-		iran_batch="${iran_batch}${iran_batch:+, }$iran_cidr"
-		iran_count=$((iran_count + 1))
-		if [ "$iran_count" -ge 50 ]; then
-			nft add element inet fw4 "pbr_wan_${iran_family}_dst_ip_user" "{ $iran_batch }" || return 1
-			iran_batch=''
-			iran_count=0
+if [ -s "$iran_dir/iran-cidrs.txt" ]; then
+	iran_nft_batch="$(mktemp /tmp/ikev2-iran-cidrs.XXXXXX)" || return 1
+	awk '
+		function flush(fam) {
+			if (count[fam] > 0) {
+				printf "add element inet fw4 pbr_wan_%s_dst_ip_user { %s }\n", fam, buf[fam]
+				buf[fam] = ""
+				count[fam] = 0
+			}
+		}
+		/^[[:space:]]*$/ || /^[[:space:]]*#/ { next }
+		{
+			sub(/\r$/, "")
+			fam = (index($0, ":") > 0) ? "6" : "4"
+			buf[fam] = (count[fam] > 0 ? buf[fam] ", " : "") $0
+			if (++count[fam] >= 200) flush(fam)
+		}
+		END { flush("4"); flush("6") }
+	' "$iran_dir/iran-cidrs.txt" >"$iran_nft_batch" || {
+		rm -f "$iran_nft_batch"
+		return 1
+	}
+	if [ -s "$iran_nft_batch" ]; then
+		if ! nft -f "$iran_nft_batch"; then
+			rm -f "$iran_nft_batch"
+			return 1
 		fi
-	done < "$iran_dir/iran-cidrs.txt"
-	[ -z "$iran_batch" ] ||
-		nft add element inet fw4 "pbr_wan_${iran_family}_dst_ip_user" "{ $iran_batch }" || return 1
-done
+	fi
+	rm -f "$iran_nft_batch"
+fi
 
 # Device full-route marks otherwise hit PBR's early return before its WAN sets.
 iran_ike_rule="$(ip -4 rule show | awk '

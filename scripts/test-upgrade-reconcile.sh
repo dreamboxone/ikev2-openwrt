@@ -80,7 +80,7 @@ run_reconcile() {
 write_firewall
 run_reconcile
 [ "$(wc -l <"$TEST_DOMAIN_ROUTER_LOG" | tr -d ' ')" = 1 ]
-grep -Fxq 'globals.runtime_schema=4' "$tmp/uci/ikev2-manager"
+grep -Fxq 'globals.runtime_schema=5' "$tmp/uci/ikev2-manager"
 if grep -Eq '^ikev2pbr_(dns|dot)_' "$tmp/uci/firewall"; then
 	printf '%s\n' 'obsolete DNS/DoT firewall sections survived upgrade reconcile' >&2
 	exit 1
@@ -128,6 +128,6 @@ fi
 ! grep -q '^globals.runtime_schema=' "$tmp/uci/ikev2-manager"
 run_reconcile
 [ "$(tail -1 "$TEST_DOMAIN_ROUTER_LOG")" = iran ]
-grep -Fxq 'globals.runtime_schema=4' "$tmp/uci/ikev2-manager"
+grep -Fxq 'globals.runtime_schema=5' "$tmp/uci/ikev2-manager"
 
 printf '%s\n' 'upgrade reconcile tests OK'

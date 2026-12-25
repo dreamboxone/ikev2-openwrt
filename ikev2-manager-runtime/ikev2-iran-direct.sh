@@ -2,11 +2,12 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Nikitid
 
-# Iranian domains come from the packaged, attributed snapshot; no runtime downloads.
+# Iranian domains and IP networks come from the packaged, attributed snapshot; no runtime downloads.
 set -eu
 umask 077
 
 bundle="${IKEV2_IRAN_BUNDLE:-/usr/share/ikev2-domains/iran-domains.txt}"
+cidr_bundle="${IKEV2_IRAN_CIDR_BUNDLE:-/usr/share/ikev2-domains/iran-cidrs.txt}"
 directory="${IKEV2_IRAN_DIR:-/etc/ikev2-manager}"
 domains="$directory/iran-domains.txt"
 cidrs="$directory/iran-cidrs.txt"
@@ -22,7 +23,7 @@ action_lock_status="${IKEV2_ACTION_LOCK_STATUS:-/var/run/ikev2-action.lock.statu
 . "$runtime_lib_dir/actions.sh"
 
 enabled() { [ "$(uci -q get "$config" 2>/dev/null || true)" = 1 ]; }
-count() { [ -f "$1" ] && wc -l < "$1" || printf '0\n'; }
+count() { [ -f "$1" ] && wc -l < "$1" | tr -d ' ' || printf '0\n'; }
 status() {
 	if enabled; then printf 'enabled=1\n'; else printf 'enabled=0\n'; fi
 	printf 'domains=%s\n' "$(count "$domains")"
@@ -62,7 +63,14 @@ prepare() {
 	work="$1"
 	[ -s "$bundle" ] || { echo 'Bundled Iranian domains are missing' >&2; return 1; }
 	cp "$bundle" "$work/domains" || return 1
-	: >"$work/cidrs"
+	if [ -s "$cidr_bundle" ]; then
+		validate_cidrs "$cidr_bundle" "$work/cidrs" || {
+			echo 'Bundled Iranian IP networks failed validation' >&2
+			return 1
+		}
+	else
+		: >"$work/cidrs"
+	fi
 	merge_extra "$work"
 }
 

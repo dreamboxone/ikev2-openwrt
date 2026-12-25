@@ -283,14 +283,14 @@ jq -e . "$tmp/domain-router.json" >/dev/null
 [ -z "${IKEV2_TEST_SING_BOX:-}" ] ||
 	"$IKEV2_TEST_SING_BOX" check -c "$tmp/domain-router.json"
 
-# The real packaged snapshot must render with no IP ranges. Keep it before
-# later outage fixtures replace the renderer/probe helpers.
+# The real packaged snapshot (domains and public IPv4/IPv6 CIDRs) must render cleanly.
+# Keep it before later outage fixtures replace the renderer/probe helpers.
 cp "$tmp/bin/uci" "$tmp/bin/uci.without-iran"
 sed '/case "$command:$\*" in/a\
 \t'get:ikev2-manager.domains.iran_direct') echo 1 ;;' "$tmp/bin/uci.without-iran" >"$tmp/bin/uci"
 mkdir -p "$tmp/iran"
 cp "$root/luci-ikev2-domains/iran/domains.lst" "$tmp/iran/iran-domains.txt"
-: >"$tmp/iran/iran-cidrs.txt"
+cp "$root/luci-ikev2-domains/iran/cidrs.lst" "$tmp/iran/iran-cidrs.txt"
 PATH="$tmp/bin:$PATH" \
 IKEV2_RUNTIME_LIB_DIR="$root/ikev2-manager-runtime/lib" \
 IKEV2_DOMAIN_FILE="$tmp/domains.txt" \
@@ -302,7 +302,7 @@ IKEV2_DOMAIN_WORK_DIR="$tmp/work" \
 IKEV2_TUNNEL_DNS_STATE="$tmp/tunnel-dns.state" \
  sh "$root/ikev2-manager-runtime/ikev2-domain-router.sh" render
 jq -e '.rules[0].domain_suffix | length == 57559' "$tmp/iran-rules.json" >/dev/null
-jq -e '.rules[0].ip_cidr == []' "$tmp/iran-rules.json" >/dev/null
+jq -e '.rules[0].ip_cidr | length == 2739' "$tmp/iran-rules.json" >/dev/null
 jq -e '[.dns.rules[] | select(.rule_set == ["iran-direct"])][0].server == "upstream"' "$tmp/iran-router.json" >/dev/null
 [ -z "${IKEV2_TEST_SING_BOX:-}" ] || "$IKEV2_TEST_SING_BOX" check -c "$tmp/iran-router.json"
 mv "$tmp/bin/uci.without-iran" "$tmp/bin/uci"

@@ -227,10 +227,89 @@ for (const method of ['eap-mschapv2', 'pubkey', 'eap-tls']) {
 }
 auth.value = 'eap-mschapv2'; auth.listeners.change();
 for (const [name, field] of Object.entries(fields)) {
- const control = name === 'certificate' || name === 'key' ? field.children[1].children[0] : field.children[1];
- if (!control.id || field.children[0].htmlFor !== control.id)
+ const control = name === 'certificate' || name === 'key' ? field.children[1].children[0] :
+  name === 'server' ? field.children[1].children[1].children[0].children[0] : field.children[1];
+ if (!control || !control.id || field.children[0].htmlFor !== control.id)
   fail('connection field lacks a label association: ' + name);
 }
+if (fields.address || fields.identity)
+ fail('manual Remote address and Remote identity fields must be removed');
+if (!fields.server)
+ fail('Windscribe server selector field is missing');
+function findNodesByClass(node, cls, out) {
+ if (!node || typeof node !== 'object') return out;
+ if (node.attrs && typeof node.attrs['class'] === 'string' &&
+  node.attrs['class'].split(/\s+/).indexOf(cls) >= 0) out.push(node);
+ (node.children || []).forEach(child => findNodesByClass(child, cls, out));
+ return out;
+}
+function hasNodeText(node, text) {
+ if (typeof node === 'string') return node === text;
+ return Boolean(node && typeof node === 'object' &&
+  (node.textContent === text || (node.children || []).some(child => hasNodeText(child, text))));
+}
+const countryButtons = findNodesByClass(fields.server, 'ikev2-country-btn', []);
+if (countryButtons.length !== 72)
+ fail('expected 72 Windscribe country buttons, got ' + countryButtons.length);
+const totalServers = countryButtons.reduce(function(sum, btn) {
+ return sum + Number(btn.children[2].children[0] || 0);
+}, 0);
+if (totalServers !== 200)
+ fail('expected 200 Windscribe servers across countries, got ' + totalServers);
+// Legacy non-catalog server stays visible with a warning until user switches.
+if (!hasNodeText(fields.server, 'vpn.example.net') || !hasNodeText(fields.server, 'Saved'))
+ fail('legacy saved server was not preserved with a notice');
+const searchBox = fields.server.children[1].children[1].children[0].children[0];
+const clearSearch = fields.server.children[1].children[1].children[0].children[1];
+searchBox.value = 'frankfurt';
+searchBox.listeners.input();
+const visibleAfterSearch = countryButtons.filter(btn => btn.style.display !== 'none');
+if (visibleAfterSearch.length !== 1 || visibleAfterSearch[0].attrs['data-country'] !== 'DE')
+ fail('searching frankfurt did not filter to Germany');
+clearSearch.listeners.click();
+if (countryButtons.some(btn => btn.style.display === 'none'))
+ fail('clearing search did not restore all country buttons');
+const deButton = countryButtons.find(btn => btn.attrs['data-country'] === 'DE');
+deButton.listeners.click();
+const cityButtons = findNodesByClass(fields.server, 'ikev2-city-btn', []);
+if (cityButtons.length !== 3)
+ fail('expected 3 Germany server buttons, got ' + cityButtons.length);
+cityButtons[1].listeners.click();
+const savedPayloads = [];
+const saveFs = {
+ exec: function(helper, args) {
+  if (args && args[0] === 'client-input')
+   return Promise.resolve({ code: 0, stdout: 'action_id=save-test\n' });
+  if (args && args[0] === 'action-status')
+   return Promise.resolve({ code: 0, stdout: 'action_id=save-test\nstate=ok\n' });
+  return fsStub.exec(helper, args);
+ },
+ stat: fsStub.stat,
+ write: function(name, content) {
+  if (name.indexOf('/var/run/ikev2-manager-client-') === 0)
+   savedPayloads.push(content);
+  return Promise.resolve();
+ }
+};
+const saveView = loadModule('client.js', common, saveFs);
+const savePage = saveView.render(data);
+const saveFields = {};
+walkFields(savePage, saveFields);
+const saveCountries = findNodesByClass(saveFields.server, 'ikev2-country-btn', []);
+saveCountries.find(btn => btn.attrs['data-country'] === 'DE').listeners.click();
+const saveCities = findNodesByClass(saveFields.server, 'ikev2-city-btn', []);
+saveCities[1].listeners.click();
+const chosenSaveHost = saveCities[1].attrs['data-host'];
+const saveApplyBtn = findNodesByClass(savePage, 'cbi-button-apply', []).find(btn => hasNodeText(btn, 'Save and connect'));
+if (!saveApplyBtn)
+ fail('Save and connect button is missing');
+const serverSaveTest = Promise.resolve(saveApplyBtn.listeners.click()).then(function() {
+ if (!savedPayloads.length)
+  fail('Save did not write a client payload');
+ const lines = savedPayloads[0].split('\n');
+ if (lines[2] !== chosenSaveHost || lines[3] !== chosenSaveHost)
+  fail('saving Windscribe server did not populate both remote_address and remote_id: ' + JSON.stringify(lines.slice(0, 5)));
+});
 const childStart = source.indexOf('function installedOutboundChild(');
 const childEnd = source.indexOf('function connectionField(', childStart);
 const checkChild = new Function('sa', source.slice(childStart, childEnd) + '\nreturn installedOutboundChild(sa);');
@@ -550,7 +629,7 @@ global.FileReader = class {
 		this.onload();
 	}
 };
-Promise.all([ setupLoadTest, preservationTest ].concat(pickers.map(function(picker, index) {
+Promise.all([ setupLoadTest, preservationTest, serverSaveTest ].concat(pickers.map(function(picker, index) {
 	const field = picker.children[0];
 	const button = picker.children[1];
 	const chooser = picker.children[2];

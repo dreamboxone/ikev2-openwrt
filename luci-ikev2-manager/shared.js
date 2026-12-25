@@ -73,1814 +73,1535 @@ function daysUntil(value) {
 	return Math.ceil((date.getTime() - Date.now()) / 86400000);
 }
 
-var STYLE_ID = 'ikev2-manager-styles-v8';
+var STYLE_ID = 'ikev2-manager-styles-v10';
 
 var CSS = `
-			/* A bare custom property is not an animatable type, so the
-			   \`transition: --val\` on the gauge ring below did nothing and the
-			   arc jumped to its new length. Registering it as a percentage is
-			   what makes that transition real. */
-			@property --val {
-				syntax: "<number>";
-				inherits: true;
-				initial-value: 0;
-			}
+	.ikev2-page {
+		--ikev2-accent: #2563eb;
+		--ikev2-accent-hover: #1d4ed8;
+		--ikev2-accent-ink: color-mix(in srgb, var(--ikev2-accent) 72%, currentColor);
+		--ikev2-accent-soft: color-mix(in srgb, var(--ikev2-accent) 12%, transparent);
+		--ikev2-on-fill: #ffffff;
+		--ikev2-border: color-mix(in srgb, currentColor 10%, transparent);
+		--ikev2-border-strong: color-mix(in srgb, currentColor 18%, transparent);
+		--ikev2-surface-inset: color-mix(in srgb, currentColor 3%, transparent);
+		--ikev2-surface: color-mix(in srgb, currentColor 4.5%, transparent);
+		--ikev2-surface-2: color-mix(in srgb, currentColor 7.5%, transparent);
+		--ikev2-surface-hover: color-mix(in srgb, currentColor 10%, transparent);
+		--ikev2-muted: color-mix(in srgb, currentColor 58%, transparent);
+		--ikev2-secondary: color-mix(in srgb, currentColor 74%, transparent);
+		--ikev2-good: #22c55e;
+		--ikev2-warn: #d97706;
+		--ikev2-bad: #e5484d;
+		--ikev2-info: var(--ikev2-accent-ink);
+		--ikev2-s1: 4px;
+		--ikev2-s2: 8px;
+		--ikev2-s3: 12px;
+		--ikev2-s4: 16px;
+		--ikev2-s5: 20px;
+		--ikev2-s6: 24px;
+		--ikev2-s8: 32px;
+		--ikev2-radius: 12px;
+		--ikev2-radius-sm: 8px;
+		--ikev2-radius-xs: 6px;
+		--ikev2-ease: cubic-bezier(.22, 1, .36, 1);
+		--ikev2-t: 140ms;
+		max-width: 1200px;
+		font-size: 14px;
+		line-height: 1.45;
+	}
+	.ikev2-page * { box-sizing: border-box; }
 
-			.ikev2-page {
-				--ikev2-accent: #4f7dff;
-				--ikev2-accent-2: #8b5cf6;
-				--ikev2-grad: linear-gradient(135deg, #4f7dff, #8b5cf6);
-				--ikev2-grad-soft: linear-gradient(135deg,
-					color-mix(in srgb, #4f7dff 16%, transparent),
-					color-mix(in srgb, #8b5cf6 12%, transparent));
-				--ikev2-border: rgba(128, 128, 128, .22);
-				--ikev2-border-strong: rgba(128, 128, 128, .34);
-				--ikev2-surface: rgba(128, 128, 128, .06);
-				--ikev2-surface-2: rgba(128, 128, 128, .11);
-				--ikev2-muted: rgba(128, 128, 128, .85);
-				--ikev2-good: #16a34a;
-				--ikev2-warn: #d97706;
-				--ikev2-bad: #e11d48;
-				--ikev2-info: #2f6fbe;
-				/* Controls are painted in flat accent. The gradient stays as a
-				   decorative wash on the hero and the card rules, where it is
-				   scenery rather than a surface a label has to sit on: colour
-				   that shifts under text is what makes a control read as a
-				   sticker instead of a button. */
-				--ikev2-fill: #4f7dff;
-				--ikev2-fill-hover: #3f6bef;
-				--ikev2-on-fill: #fff;
+	/* ── Header ─────────────────────────────────────────────── */
+	.ikev2-header {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: var(--ikev2-s5);
+		margin: 0 0 var(--ikev2-s6);
+	}
+	.ikev2-header h2 {
+		margin: 0 0 var(--ikev2-s1);
+		font-size: 28px;
+		font-weight: 500;
+		line-height: 1.15;
+		letter-spacing: -.02em;
+	}
+	.ikev2-subtitle {
+		margin: 0;
+		max-width: 680px;
+		font-size: 14px;
+		color: var(--ikev2-secondary);
+		line-height: 1.5;
+	}
+	.ikev2-header-actions {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		flex-wrap: wrap;
+		gap: var(--ikev2-s2);
+		padding-top: var(--ikev2-s1);
+	}
 
-				/* One 4px step. Every gap, pad and margin below is drawn from
-				   this, so the page has a rhythm instead of thirty hand-picked
-				   values between .35rem and 1.5rem. */
-				--ikev2-s1: .25rem;
-				--ikev2-s2: .5rem;
-				--ikev2-s3: .75rem;
-				--ikev2-s4: 1rem;
-				--ikev2-s5: 1.25rem;
-				--ikev2-s6: 1.5rem;
+	/* ── Cards & sections ───────────────────────────────────── */
+	.ikev2-grid {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		gap: var(--ikev2-s3);
+		margin: var(--ikev2-s4) 0;
+	}
+	.ikev2-card {
+		grid-column: span 3;
+		min-width: 0;
+		padding: var(--ikev2-s4);
+		border: 1px solid var(--ikev2-border);
+		border-radius: var(--ikev2-radius);
+		background: var(--ikev2-surface);
+	}
+	.ikev2-card.wide { grid-column: span 6; }
+	.ikev2-card.third { grid-column: span 4; }
+	.ikev2-card.full { grid-column: 1 / -1; }
+	.ikev2-card-label {
+		margin-bottom: var(--ikev2-s2);
+		font-size: 12px;
+		font-weight: 400;
+		color: var(--ikev2-muted);
+	}
+	.ikev2-card-value {
+		display: flex;
+		align-items: center;
+		gap: var(--ikev2-s2);
+		font-size: 24px;
+		font-weight: 500;
+		line-height: 1.15;
+		font-variant-numeric: tabular-nums;
+		overflow-wrap: anywhere;
+	}
+	.ikev2-card-detail {
+		margin-top: var(--ikev2-s1);
+		font-size: 12px;
+		line-height: 1.45;
+		color: var(--ikev2-muted);
+		overflow-wrap: anywhere;
+	}
+	.ikev2-section {
+		margin: 0 0 var(--ikev2-s4);
+		padding: var(--ikev2-s5);
+		border: 1px solid var(--ikev2-border);
+		border-radius: var(--ikev2-radius);
+		background: var(--ikev2-surface);
+	}
+	.ikev2-section-head {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: var(--ikev2-s4);
+		margin-bottom: var(--ikev2-s4);
+	}
+	.ikev2-section-head > .ikev2-actions,
+	.ikev2-section-head > .ikev2-advanced-toggle {
+		flex: none;
+		align-self: flex-start;
+	}
+	.ikev2-section-head > .ikev2-advanced-toggle { margin-left: auto; }
+	.ikev2-section-head h3,
+	.ikev2-section-head h4 {
+		margin: 0 0 var(--ikev2-s1);
+		font-size: 15px;
+		font-weight: 500;
+		line-height: 1.35;
+	}
+	.ikev2-section-head p {
+		margin: 0;
+		font-size: 13px;
+		color: var(--ikev2-secondary);
+		line-height: 1.5;
+	}
 
-				/* Bigger surfaces read as thicker: chips and rows sit flat on
-				   the page, cards and sections lift a little, the hero sits one
-				   step above them. Two steps are all the page uses - a third
-				   was declared here and never applied to anything. */
-				--ikev2-e1: 0 1px 2px rgba(0, 0, 0, .04);
-				--ikev2-e2: 0 1px 2px rgba(0, 0, 0, .05), 0 8px 20px -14px rgba(0, 0, 0, .4);
+	/* ── Status pills ───────────────────────────────────────── */
+	.ikev2-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		height: 24px;
+		padding: 0 var(--ikev2-s2);
+		border: 1px solid var(--ikev2-border);
+		border-radius: var(--ikev2-radius-xs);
+		background: var(--ikev2-surface-inset);
+		font-size: 12px;
+		font-weight: 500;
+		line-height: 1;
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+	}
+	.ikev2-pill::before {
+		content: "";
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: currentColor;
+		flex: none;
+	}
+	.ikev2-pill.good {
+		color: color-mix(in srgb, var(--ikev2-good) 80%, currentColor);
+		border-color: color-mix(in srgb, var(--ikev2-good) 24%, transparent);
+		background: color-mix(in srgb, var(--ikev2-good) 8%, transparent);
+	}
+	.ikev2-pill.warn {
+		color: color-mix(in srgb, var(--ikev2-warn) 82%, currentColor);
+		border-color: color-mix(in srgb, var(--ikev2-warn) 26%, transparent);
+		background: color-mix(in srgb, var(--ikev2-warn) 8%, transparent);
+	}
+	.ikev2-pill.bad {
+		color: color-mix(in srgb, var(--ikev2-bad) 84%, currentColor);
+		border-color: color-mix(in srgb, var(--ikev2-bad) 26%, transparent);
+		background: color-mix(in srgb, var(--ikev2-bad) 8%, transparent);
+	}
+	.ikev2-pill.info {
+		color: var(--ikev2-accent-ink);
+		border-color: color-mix(in srgb, var(--ikev2-accent) 26%, transparent);
+		background: var(--ikev2-accent-soft);
+	}
+	.ikev2-pill.neutral {
+		color: var(--ikev2-secondary);
+		border-color: var(--ikev2-border);
+		background: var(--ikev2-surface-inset);
+	}
+	.ikev2-pill.neutral::before { opacity: .55; }
 
-				--ikev2-radius: 16px;
-				--ikev2-radius-sm: 11px;
-				/* Marks and inline controls sit a tier below the panels they
-				   are drawn inside. Three hand-written values between .7rem
-				   and .75rem all rounded to the same pixel as radius-sm;
-				   they were the same corner spelled three ways. */
-				--ikev2-radius-xs: 7px;
-				/* Critically damped: reaches the target and stops, no
-				   overshoot. Used for every state change a pointer causes. */
-				--ikev2-ease: cubic-bezier(.32, .72, 0, 1);
-				/* A press must read before the finger lifts, so it is the one
-				   transition short enough to land inside the touch. */
-				--ikev2-press: 90ms;
-				--ikev2-shadow: var(--ikev2-e1);
-				--ikev2-shadow-lg: var(--ikev2-e2);
-				max-width: 1220px;
-				font-feature-settings: "tnum" 0;
-			}
-			.ikev2-page * { box-sizing: border-box; }
+	/* ── Icons & links ──────────────────────────────────────── */
+	.ikev2-icon {
+		width: 16px;
+		height: 16px;
+		flex: none;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.5;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.ikev2-quick-link {
+		display: inline-flex;
+		align-items: center;
+		min-height: 36px;
+		padding: 0 var(--ikev2-s3);
+		border: 1px solid var(--ikev2-border-strong);
+		border-radius: var(--ikev2-radius-sm);
+		background: var(--ikev2-surface-2);
+		color: inherit;
+		text-decoration: none;
+		font-size: 13px;
+		font-weight: 500;
+		transition: background-color var(--ikev2-t) var(--ikev2-ease),
+			border-color var(--ikev2-t) var(--ikev2-ease),
+			transform var(--ikev2-t) var(--ikev2-ease);
+	}
+	.ikev2-quick-link:hover {
+		background: var(--ikev2-surface-hover);
+		border-color: color-mix(in srgb, currentColor 26%, transparent);
+	}
 
-			/* ── Header ─────────────────────────────────────────────── */
-			.ikev2-header {
-				display: flex;
-				align-items: flex-start;
-				justify-content: space-between;
-				gap: var(--ikev2-s5);
-				margin: 0 0 var(--ikev2-s6);
-			}
-			/* Tracking tightens as the face grows; leading tightens with it.
-			   Size, weight and leading are set together rather than size alone. */
-			.ikev2-header h2 {
-				margin: 0 0 var(--ikev2-s1);
-				font-size: clamp(1.5rem, 2.6vw, 1.95rem);
-				font-weight: 700;
-				line-height: 1.12;
-				letter-spacing: -.022em;
-			}
-			.ikev2-subtitle {
-				margin: 0;
-				max-width: 780px;
-				color: var(--ikev2-muted);
-				line-height: 1.55;
-			}
-			.ikev2-header-actions {
-				display: flex;
-				align-items: center;
-				justify-content: flex-end;
-				flex-wrap: wrap;
-				gap: .55rem;
-			}
+	/* ── Health, KV tables & diagnostics ────────────────────── */
+	.ikev2-health-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--ikev2-s4);
+		padding: var(--ikev2-s3) 0;
+		border-bottom: 1px solid var(--ikev2-border);
+	}
+	.ikev2-health-row:last-child { border-bottom: 0; padding-bottom: 0; }
+	.ikev2-health-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+	.ikev2-health-copy strong { font-size: 14px; font-weight: 500; }
+	.ikev2-health-copy .ikev2-toggle-sub {
+		font-size: 13px;
+		font-weight: 400;
+		color: var(--ikev2-muted);
+		line-height: 1.45;
+	}
+	.ikev2-kv { width: 100%; border-collapse: collapse; }
+	.ikev2-kv td {
+		padding: var(--ikev2-s2) 0;
+		border-top: 1px solid var(--ikev2-border);
+		vertical-align: middle;
+		font-size: 13px;
+		line-height: 1.45;
+	}
+	.ikev2-kv tr:first-child td { border-top: 0; }
+	.ikev2-kv td:first-child {
+		width: 42%;
+		padding-right: var(--ikev2-s4);
+		color: var(--ikev2-muted);
+	}
+	.ikev2-diagnostics {
+		margin-top: var(--ikev2-s3);
+		border: 1px solid var(--ikev2-border);
+		border-radius: var(--ikev2-radius-sm);
+		background: var(--ikev2-surface-inset);
+	}
+	.ikev2-diagnostics > summary {
+		display: flex;
+		align-items: center;
+		gap: var(--ikev2-s2);
+		padding: var(--ikev2-s3) var(--ikev2-s4);
+		cursor: pointer;
+		font-size: 13px;
+		font-weight: 500;
+		list-style: none;
+	}
+	.ikev2-diagnostics > summary::-webkit-details-marker { display: none; }
+	.ikev2-diagnostics > summary::before {
+		content: "\\203A";
+		font-size: 15px;
+		line-height: 1;
+		color: var(--ikev2-muted);
+		transition: transform var(--ikev2-t) var(--ikev2-ease);
+	}
+	.ikev2-diagnostics[open] > summary::before { transform: rotate(90deg); }
+	.ikev2-diagnostics-body {
+		padding: var(--ikev2-s3) var(--ikev2-s4) var(--ikev2-s4);
+		border-top: 1px solid var(--ikev2-border);
+	}
 
-			/* ── Grid + cards ───────────────────────────────────────── */
-			.ikev2-grid {
-				display: grid;
-				grid-template-columns: repeat(12, minmax(0, 1fr));
-				gap: var(--ikev2-s3);
-				margin: var(--ikev2-s4) 0;
-			}
-			.ikev2-card {
-				grid-column: span 3;
-				min-width: 0;
-				position: relative;
-				overflow: hidden;
-				padding: var(--ikev2-s4);
-				border: 1px solid var(--ikev2-border);
-				border-radius: var(--ikev2-radius);
-				background: var(--ikev2-surface);
-				box-shadow: var(--ikev2-shadow);
-				transition: transform .16s var(--ikev2-ease), box-shadow .16s var(--ikev2-ease),
-					border-color .16s var(--ikev2-ease);
-			}
-			.ikev2-card::before {
-				content: "";
-				position: absolute;
-				inset: 0 0 auto 0;
-				height: 3px;
-				background: var(--ikev2-grad);
-				opacity: .25;
-				transition: opacity .16s var(--ikev2-ease);
-			}
-			.ikev2-card:hover {
-				box-shadow: var(--ikev2-shadow-lg);
-				border-color: var(--ikev2-border-strong);
-			}
-			.ikev2-card:hover::before { opacity: 1; }
-			.ikev2-card.wide { grid-column: span 6; }
-			.ikev2-card.full { grid-column: 1 / -1; }
-			.ikev2-card-label {
-				margin-bottom: .5rem;
-				font-size: .72rem;
-				font-weight: 600;
-				letter-spacing: .06em;
-				text-transform: uppercase;
-				color: var(--ikev2-muted);
-			}
-			.ikev2-card-value {
-				display: flex;
-				align-items: center;
-				gap: .5rem;
-				min-height: 1.8rem;
-				font-size: clamp(1.4rem, 2.4vw, 1.7rem);
-				font-weight: 700;
-				line-height: 1.15;
-				letter-spacing: -.02em;
-				font-variant-numeric: tabular-nums;
-				overflow-wrap: anywhere;
-			}
-			.ikev2-card-detail {
-				margin-top: .5rem;
-				font-size: .84rem;
-				line-height: 1.5;
-				color: var(--ikev2-muted);
-				overflow-wrap: anywhere;
-			}
+	/* ── Domain engine bar ──────────────────────────────────── */
+	.ikev2-engine { display: block; }
+	.ikev2-engine-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--ikev2-s5);
+	}
+	.ikev2-engine-state { display: grid; justify-items: start; gap: var(--ikev2-s2); min-width: 0; }
+	.ikev2-engine-summary {
+		margin: 0;
+		max-width: 680px;
+		font-size: 13px;
+		color: var(--ikev2-secondary);
+		line-height: 1.5;
+	}
+	.ikev2-engine-action {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		flex-wrap: wrap;
+		gap: var(--ikev2-s2);
+		flex: none;
+	}
 
-			/* ── Hero ───────────────────────────────────────────────── */
-			.ikev2-hero {
-				display: grid;
-				grid-template-columns: minmax(0, 1.6fr) minmax(17rem, .85fr);
-				gap: 1.25rem;
-				margin: 0 0 var(--ikev2-s4);
-				padding: var(--ikev2-s6);
-				border: 1px solid var(--ikev2-border);
-				border-radius: var(--ikev2-radius);
-				background:
-					radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--ikev2-accent) 18%, transparent), transparent 55%),
-					radial-gradient(120% 160% at 100% 0%, color-mix(in srgb, var(--ikev2-accent-2) 16%, transparent), transparent 55%),
-					var(--ikev2-surface);
-				box-shadow: var(--ikev2-e2);
-			}
-			.ikev2-hero h3 {
-				margin: 0 0 .4rem;
-				font-size: 1.3rem;
-				font-weight: 700;
-				letter-spacing: -.01em;
-			}
-			.ikev2-hero p { margin: 0; color: var(--ikev2-muted); line-height: 1.55; }
-			.ikev2-hero-side {
-				display: flex;
-				flex-direction: column;
-				gap: 1rem;
-				align-items: center;
-				justify-content: center;
-			}
+	/* ── Actions & buttons ──────────────────────────────────── */
+	.ikev2-actions {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: var(--ikev2-s2);
+	}
+	.ikev2-actions.end { justify-content: flex-end; }
+	.ikev2-actions.spread { justify-content: space-between; width: 100%; }
+	.ikev2-actions.bar {
+		justify-content: flex-end;
+		margin-top: var(--ikev2-s5);
+		padding-top: var(--ikev2-s4);
+		border-top: 1px solid var(--ikev2-border);
+	}
+	.ikev2-save-bar {
+		margin-top: var(--ikev2-s5);
+		padding-top: var(--ikev2-s4);
+		border-top: 1px solid var(--ikev2-border);
+	}
+	.ikev2-icon-button {
+		display: inline-flex !important;
+		align-items: center;
+		justify-content: center;
+		gap: var(--ikev2-s2);
+		min-height: 36px;
+		padding: 0 var(--ikev2-s3) !important;
+		border-radius: var(--ikev2-radius-sm) !important;
+		font-weight: 500;
+		white-space: nowrap;
+	}
+	.ikev2-square-action {
+		display: inline-grid !important;
+		place-content: center;
+		width: 36px;
+		height: 36px;
+		min-width: 36px !important;
+		padding: 0 !important;
+	}
+	.ikev2-wide-button {
+		display: block;
+		width: 100%;
+		margin-top: var(--ikev2-s3);
+		text-align: center;
+	}
+	.ikev2-page .cbi-button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 36px;
+		padding: 0 var(--ikev2-s4);
+		border: 1px solid var(--ikev2-border-strong);
+		border-radius: var(--ikev2-radius-sm);
+		background: var(--ikev2-surface-2);
+		color: inherit;
+		font-size: 13px;
+		font-weight: 500;
+		line-height: 1.2;
+		white-space: nowrap;
+		cursor: pointer;
+		transition: background-color var(--ikev2-t) var(--ikev2-ease),
+			border-color var(--ikev2-t) var(--ikev2-ease),
+			opacity var(--ikev2-t) var(--ikev2-ease),
+			transform var(--ikev2-t) var(--ikev2-ease);
+	}
+	.ikev2-page .cbi-button:hover:not([disabled]) {
+		background: var(--ikev2-surface-hover);
+		border-color: color-mix(in srgb, currentColor 26%, transparent);
+	}
+	.ikev2-page .cbi-button:active:not([disabled]) { transform: scale(.98); }
+	.ikev2-page .cbi-button-apply,
+	.ikev2-page .cbi-button-positive,
+	.ikev2-page .cbi-button-add,
+	.ikev2-page .cbi-button-save {
+		background: var(--ikev2-accent);
+		background-image: none;
+		border-color: transparent;
+		color: var(--ikev2-on-fill);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+	}
+	.ikev2-page .cbi-button-apply:hover:not([disabled]),
+	.ikev2-page .cbi-button-positive:hover:not([disabled]),
+	.ikev2-page .cbi-button-add:hover:not([disabled]),
+	.ikev2-page .cbi-button-save:hover:not([disabled]) {
+		background: var(--ikev2-accent-hover);
+		background-image: none;
+		border-color: transparent;
+	}
+	.ikev2-page .cbi-button-action,
+	.ikev2-page .cbi-button-edit {
+		color: inherit;
+		border-color: var(--ikev2-border-strong);
+		background: var(--ikev2-surface-2);
+	}
+	.ikev2-page .cbi-button-remove,
+	.ikev2-page .cbi-button-negative {
+		color: color-mix(in srgb, var(--ikev2-bad) 84%, currentColor);
+		border-color: color-mix(in srgb, var(--ikev2-bad) 30%, transparent);
+		background: color-mix(in srgb, var(--ikev2-bad) 6%, transparent);
+	}
+	.ikev2-page .cbi-button-remove:hover:not([disabled]),
+	.ikev2-page .cbi-button-negative:hover:not([disabled]) {
+		background: color-mix(in srgb, var(--ikev2-bad) 12%, transparent);
+		border-color: color-mix(in srgb, var(--ikev2-bad) 45%, transparent);
+	}
+	.ikev2-page button[disabled] {
+		opacity: .5;
+		color: inherit;
+		cursor: not-allowed;
+		transform: none;
+	}
 
-			/* ── Gauge (donut) ──────────────────────────────────────── */
-			.ikev2-gauge {
-				position: relative;
-				width: 132px;
-				height: 132px;
-				flex: none;
-			}
-			.ikev2-gauge__ring {
-				position: absolute;
-				inset: 0;
-				border-radius: 50%;
-				background: conic-gradient(var(--rc, var(--ikev2-good)) calc(var(--val, 0) * 1%),
-					var(--ikev2-surface-2) 0);
-				-webkit-mask: radial-gradient(farthest-side, transparent 63%, #000 65%);
-				mask: radial-gradient(farthest-side, transparent 63%, #000 65%);
-				transition: --val .5s var(--ikev2-ease);
-			}
-			.ikev2-gauge__center {
-				position: absolute;
-				inset: 0;
-				display: grid;
-				place-content: center;
-				text-align: center;
-			}
-			.ikev2-gauge__center b {
-				font-size: 1.55rem;
-				font-weight: 700;
-				line-height: 1;
-				letter-spacing: -.02em;
-				font-variant-numeric: tabular-nums;
-			}
-			.ikev2-gauge__center span {
-				display: block;
-				margin-top: .2rem;
-				font-size: .68rem;
-				letter-spacing: .06em;
-				text-transform: uppercase;
-				color: var(--ikev2-muted);
-			}
+	/* ── Device policies ────────────────────────────────────── */
+	.ikev2-device-policy-scroll { overflow-x: auto; }
+	.ikev2-device-policy-table { display: grid; gap: var(--ikev2-s2); min-width: 720px; }
+	.ikev2-device-policy-row {
+		display: grid;
+		grid-template-columns: minmax(180px, 1.5fr) minmax(112px, .65fr)
+			repeat(3, 64px) minmax(140px, .8fr) 36px;
+		align-items: center;
+		gap: var(--ikev2-s3);
+		padding: var(--ikev2-s3);
+		border: 1px solid var(--ikev2-border);
+		border-radius: var(--ikev2-radius-sm);
+		background: var(--ikev2-surface-inset);
+	}
+	.ikev2-device-policy-row.head {
+		padding: 0 var(--ikev2-s3) var(--ikev2-s1);
+		border: 0;
+		background: transparent;
+		color: var(--ikev2-muted);
+		font-size: 12px;
+		font-weight: 500;
+	}
+	.ikev2-device-policy-name { display: grid; gap: 2px; min-width: 0; }
+	.ikev2-device-policy-name strong { font-weight: 500; }
+	.ikev2-device-policy-name code {
+		font-size: 12px;
+		color: var(--ikev2-muted);
+		overflow-wrap: anywhere;
+	}
+	.ikev2-device-policy-traffic {
+		color: var(--ikev2-muted);
+		font-size: 12px;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	.ikev2-policy-check {
+		display: inline-grid;
+		place-content: center;
+		justify-self: start;
+		width: 32px;
+		height: 32px;
+		cursor: pointer;
+	}
+	.ikev2-policy-check input { position: absolute; opacity: 0; pointer-events: none; }
+	.ikev2-policy-check span {
+		display: grid;
+		place-content: center;
+		width: 18px;
+		height: 18px;
+		border: 1px solid var(--ikev2-border-strong);
+		border-radius: 4px;
+		background: var(--ikev2-surface);
+		transition: background-color var(--ikev2-t) var(--ikev2-ease),
+			border-color var(--ikev2-t) var(--ikev2-ease);
+	}
+	.ikev2-policy-check input:checked + span {
+		border-color: transparent;
+		background: var(--ikev2-accent);
+	}
+	.ikev2-policy-check input:checked + span::after {
+		content: "\\2713";
+		color: var(--ikev2-on-fill);
+		font-size: 12px;
+		font-weight: 600;
+	}
+	.ikev2-policy-check input:focus-visible + span {
+		outline: 2px solid var(--ikev2-accent);
+		outline-offset: 2px;
+	}
+	.ikev2-policy-check input:disabled + span { opacity: .45; cursor: not-allowed; }
+	.ikev2-policy-na { color: var(--ikev2-muted); }
 
-			/* ── Health list ────────────────────────────────────────── */
-			.ikev2-health-list {
-				display: grid;
-				gap: .15rem;
-				width: 100%;
-				align-content: center;
-			}
-			.ikev2-health-row {
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				gap: 1rem;
-				padding: .5rem .15rem;
-				border-bottom: 1px solid var(--ikev2-border);
-			}
-			.ikev2-health-row:last-child { border-bottom: 0; }
-			.ikev2-health-copy {
-				display: flex;
-				flex-direction: column;
-				min-width: 0;
-			}
-			.ikev2-health-copy .ikev2-toggle-sub {
-				display: block;
-				margin-top: .15rem;
-				font-size: .86rem;
-				font-weight: 400;
-				line-height: 1.45;
-				color: var(--ikev2-muted);
-			}
+	/* ── Status widget ──────────────────────────────────────── */
+	.ikev2-status-widget { display: grid; gap: var(--ikev2-s3); }
+	.ikev2-widget-summary,
+	.ikev2-widget-component-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: var(--ikev2-s2);
+	}
+	.ikev2-widget-overview {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--ikev2-s3);
+	}
+	.ikev2-widget-component {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		padding: var(--ikev2-s4);
+		border: 1px solid var(--ikev2-border);
+		border-radius: var(--ikev2-radius);
+		background: var(--ikev2-surface);
+	}
+	.ikev2-widget-component-label { font-size: 14px; font-weight: 500; }
+	.ikev2-widget-component-detail {
+		margin: var(--ikev2-s2) 0 0;
+		color: var(--ikev2-secondary);
+		font-size: 13px;
+		line-height: 1.45;
+	}
+	.ikev2-widget-component-meta {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: var(--ikev2-s2) var(--ikev2-s5);
+		margin-top: auto;
+		padding-top: var(--ikev2-s4);
+		font-size: 12px;
+		color: var(--ikev2-muted);
+	}
+	.ikev2-traffic {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--ikev2-s2);
+		color: var(--ikev2-secondary);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	.ikev2-traffic .ikev2-icon { color: var(--ikev2-muted); }
+	.ikev2-traffic-label { display: block; font-size: 12px; color: var(--ikev2-muted); }
+	.ikev2-traffic strong { font-size: 14px; font-weight: 500; color: inherit; }
 
-			/* ── Issues ─────────────────────────────────────────────── */
-			.ikev2-issue-list { display: grid; gap: .6rem; margin: 1.1rem 0; }
-			.ikev2-issue {
-				padding: .8rem .95rem .8rem 1rem;
-				border: 1px solid color-mix(in srgb, var(--ikev2-warn) 32%, var(--ikev2-border));
-				border-left: .26rem solid var(--ikev2-warn);
-				border-radius: var(--ikev2-radius-sm);
-				background: color-mix(in srgb, var(--ikev2-warn) 8%, transparent);
-				line-height: 1.5;
-			}
+	/* ── Outbound tunnel & Windscribe server picker ─────────── */
+	.ikev2-tunnel-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 280px;
+		gap: var(--ikev2-s4);
+		align-items: start;
+	}
+	.ikev2-tunnel-layout > *,
+	.ikev2-tunnel-layout aside { min-width: 0; }
+	.ikev2-connection-fields {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--ikev2-s4);
+		margin-top: var(--ikev2-s4);
+	}
+	.ikev2-connection-field { display: grid; align-content: start; gap: var(--ikev2-s2); min-width: 0; }
+	.ikev2-connection-field-wide { grid-column: 1 / -1; }
+	.ikev2-connection-field input,
+	.ikev2-connection-field select { width: 100%; min-width: 0; }
 
-			/* ── Quick links ────────────────────────────────────────── */
-			.ikev2-quick-link {
-				display: inline-flex;
-				align-items: center;
-				min-height: 2.3rem;
-				padding: .45rem .85rem;
-				border: 1px solid var(--ikev2-border);
-				border-radius: var(--ikev2-radius-sm);
-				background: color-mix(in srgb, currentColor 5%, transparent);
-				text-decoration: none;
-				font-weight: 600;
-				transition: transform var(--ikev2-press) var(--ikev2-ease),
-					background .14s var(--ikev2-ease), border-color .14s var(--ikev2-ease);
-			}
-			.ikev2-quick-link:hover {
-				background: var(--ikev2-surface-2);
-				border-color: var(--ikev2-border-strong);
-			}
+	.ikev2-server-picker { display: grid; gap: var(--ikev2-s3); min-width: 0; }
+	.ikev2-server-summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: var(--ikev2-s2) var(--ikev2-s3);
+		min-height: 44px;
+		padding: var(--ikev2-s2) var(--ikev2-s3);
+		border: 1px solid var(--ikev2-border);
+		border-radius: var(--ikev2-radius-sm);
+		background: var(--ikev2-surface-inset);
+	}
+	.ikev2-server-summary.is-selected {
+		border-color: color-mix(in srgb, var(--ikev2-accent) 42%, var(--ikev2-border));
+		background: color-mix(in srgb, var(--ikev2-accent) 7%, var(--ikev2-surface-inset));
+	}
+	.ikev2-server-summary.is-legacy {
+		border-color: color-mix(in srgb, var(--ikev2-warn) 36%, var(--ikev2-border));
+		background: color-mix(in srgb, var(--ikev2-warn) 7%, transparent);
+	}
+	.ikev2-server-summary-main {
+		display: flex;
+		align-items: center;
+		gap: var(--ikev2-s2);
+		min-width: 0;
+		font-weight: 500;
+	}
+	.ikev2-server-summary-sub {
+		color: var(--ikev2-muted);
+		font-size: 13px;
+		font-weight: 400;
+	}
+	.ikev2-server-summary code {
+		padding: var(--ikev2-s1) var(--ikev2-s2);
+		border: 1px solid var(--ikev2-border);
+		border-radius: var(--ikev2-radius-xs);
+		background: var(--ikev2-surface);
+		color: var(--ikev2-secondary);
+		font-size: 12px;
+		overflow-wrap: anywhere;
+	}
+	.ikev2-server-search-row {
+		display: flex;
+		align-items: center;
+		gap: var(--ikev2-s3);
+		min-width: 0;
+	}
+	.ikev2-server-search-wrap { position: relative; flex: 1 1 auto; min-width: 0; }
+	.ikev2-page .ikev2-server-search-wrap input[type="text"] {
+		width: 100%;
+		padding-right: 32px;
+	}
+	.ikev2-server-clear {
+		position: absolute;
+		top: 50%;
+		right: 4px;
+		transform: translateY(-50%);
+		display: grid;
+		place-content: center;
+		width: 28px;
+		height: 28px;
+		padding: 0;
+		border: 0;
+		border-radius: var(--ikev2-radius-xs);
+		background: transparent;
+		color: var(--ikev2-muted);
+		cursor: pointer;
+		font-size: 16px;
+		line-height: 1;
+	}
+	.ikev2-server-clear:hover { background: var(--ikev2-surface-2); color: inherit; }
+	.ikev2-server-count {
+		flex: none;
+		color: var(--ikev2-muted);
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: 12px;
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+	}
+	.ikev2-country-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(184px, 1fr));
+		gap: var(--ikev2-s2);
+		max-height: 248px;
+		overflow-y: auto;
+		padding: var(--ikev2-s2);
+		border: 1px solid var(--ikev2-border);
+		border-radius: var(--ikev2-radius-sm);
+		background: var(--ikev2-surface-inset);
+		scrollbar-width: thin;
+	}
+	.ikev2-country-btn {
+		display: flex;
+		align-items: center;
+		gap: var(--ikev2-s2);
+		width: 100%;
+		min-width: 0;
+		height: 36px;
+		padding: 0 var(--ikev2-s2);
+		border: 1px solid var(--ikev2-border);
+		border-radius: var(--ikev2-radius-xs);
+		background: var(--ikev2-surface);
+		color: inherit;
+		font: inherit;
+		font-size: 13px;
+		font-weight: 400;
+		line-height: 1.2;
+		text-align: left;
+		cursor: pointer;
+		transition: background-color var(--ikev2-t) var(--ikev2-ease),
+			border-color var(--ikev2-t) var(--ikev2-ease),
+			transform var(--ikev2-t) var(--ikev2-ease);
+	}
+	.ikev2-country-btn:hover {
+		background: var(--ikev2-surface-hover);
+		border-color: var(--ikev2-border-strong);
+	}
+	.ikev2-country-btn.selected {
+		border-color: var(--ikev2-accent);
+		background: var(--ikev2-accent-soft);
+		font-weight: 500;
+	}
+	.ikev2-country-name {
+		flex: 1 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.ikev2-country-count {
+		flex: none;
+		color: var(--ikev2-muted);
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: 11px;
+		font-variant-numeric: tabular-nums;
+	}
+	.ikev2-country-btn.selected .ikev2-country-count { color: var(--ikev2-accent-ink); }
+	.ikev2-flag {
+		width: 21px;
+		height: 14px;
+		flex: none;
+		display: block;
+		border-radius: 2px;
+		border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+	}
+	.ikev2-city-panel {
+		display: grid;
+		gap: var(--ikev2-s3);
+		padding: var(--ikev2-s3);
+		border: 1px solid var(--ikev2-border);
+		border-radius: var(--ikev2-radius-sm);
+		background: var(--ikev2-surface-inset);
+	}
+	.ikev2-city-panel-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: var(--ikev2-s2);
+	}
+	.ikev2-city-panel-title {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--ikev2-s2);
+		font-size: 13px;
+		font-weight: 500;
+	}
+	.ikev2-city-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(216px, 1fr));
+		gap: var(--ikev2-s2);
+		max-height: 184px;
+		overflow-y: auto;
+		scrollbar-width: thin;
+	}
+	.ikev2-city-btn {
+		display: grid;
+		gap: 2px;
+		width: 100%;
+		min-width: 0;
+		padding: var(--ikev2-s2) var(--ikev2-s3);
+		border: 1px solid var(--ikev2-border);
+		border-radius: var(--ikev2-radius-xs);
+		background: var(--ikev2-surface);
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+		transition: background-color var(--ikev2-t) var(--ikev2-ease),
+			border-color var(--ikev2-t) var(--ikev2-ease),
+			transform var(--ikev2-t) var(--ikev2-ease);
+	}
+	.ikev2-city-btn:hover {
+		background: var(--ikev2-surface-hover);
+		border-color: var(--ikev2-border-strong);
+	}
+	.ikev2-city-btn.selected {
+		border-color: var(--ikev2-accent);
+		background: var(--ikev2-accent-soft);
+	}
+	.ikev2-city-btn-name {
+		font-size: 13px;
+		font-weight: 500;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.ikev2-city-btn-host {
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: 11px;
+		color: var(--ikev2-muted);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.ikev2-city-btn.selected .ikev2-city-btn-host { color: var(--ikev2-accent-ink); }
+	.ikev2-server-empty {
+		grid-column: 1 / -1;
+		padding: var(--ikev2-s5);
+		text-align: center;
+		color: var(--ikev2-muted);
+		font-size: 13px;
+	}
+	.ikev2-gateway-flag {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--ikev2-s2);
+		margin-bottom: var(--ikev2-s1);
+		font-size: 13px;
+		font-weight: 500;
+	}
+	.ikev2-tunnel-page .ikev2-advanced-toggle {
+		width: auto;
+		padding: 0 var(--ikev2-s3);
+		gap: var(--ikev2-s2);
+		font-size: 13px;
+	}
+	.ikev2-tunnel-stats { display: grid; gap: var(--ikev2-s4); }
+	.ikev2-tunnel-stat { min-width: 0; }
+	.ikev2-tunnel-stat + .ikev2-tunnel-stat {
+		border-top: 1px solid var(--ikev2-border);
+		padding-top: var(--ikev2-s4);
+	}
+	.ikev2-tunnel-stat-label {
+		color: var(--ikev2-muted);
+		font-size: 12px;
+		margin-bottom: var(--ikev2-s1);
+	}
+	.ikev2-tunnel-stat .ikev2-card-value {
+		font-size: 20px;
+		font-weight: 500;
+		font-variant-numeric: tabular-nums;
+		overflow-wrap: anywhere;
+	}
+	.ikev2-tunnel-stat .ikev2-card-detail {
+		margin-top: var(--ikev2-s1);
+		font-size: 12px;
+		overflow-wrap: anywhere;
+	}
+	.ikev2-session-details {
+		border-top: 1px solid var(--ikev2-border);
+		padding-top: var(--ikev2-s3);
+	}
+	.ikev2-session-details summary { font-size: 13px; color: var(--ikev2-secondary); cursor: pointer; }
+	.ikev2-session-details .ikev2-tunnel-stat { padding-top: var(--ikev2-s3); }
+	.ikev2-tunnel-dns-values {
+		display: grid;
+		grid-template-columns: 144px minmax(0, 1fr);
+		gap: var(--ikev2-s2) var(--ikev2-s4);
+		margin: 0 0 var(--ikev2-s4);
+		font-size: 13px;
+	}
+	.ikev2-tunnel-dns-values dt { color: var(--ikev2-muted); font-weight: 400; }
+	.ikev2-tunnel-dns-values dd { margin: 0; overflow-wrap: anywhere; }
+	.ikev2-tunnel-dns-values code { white-space: normal; }
+	.ikev2-dns-disclosure {
+		margin: 0 0 var(--ikev2-s4);
+		border: 1px solid var(--ikev2-border);
+		border-radius: var(--ikev2-radius);
+		background: var(--ikev2-surface);
+	}
+	.ikev2-dns-disclosure > summary {
+		display: flex;
+		align-items: center;
+		gap: var(--ikev2-s3);
+		padding: var(--ikev2-s4) var(--ikev2-s5);
+		cursor: pointer;
+		font-size: 14px;
+		font-weight: 500;
+		list-style: none;
+	}
+	.ikev2-dns-disclosure > summary::-webkit-details-marker { display: none; }
+	.ikev2-dns-disclosure > summary::before {
+		content: "\\203A";
+		color: var(--ikev2-muted);
+		font-size: 15px;
+		line-height: 1;
+		transition: transform var(--ikev2-t) var(--ikev2-ease);
+	}
+	.ikev2-dns-disclosure[open] > summary::before { transform: rotate(90deg); }
+	.ikev2-dns-disclosure > summary .ikev2-pill { margin-left: auto; }
+	.ikev2-dns-disclosure[open] > summary { border-bottom: 1px solid var(--ikev2-border); }
+	.ikev2-dns-disclosure-body { padding: var(--ikev2-s5); }
 
-			/* ── Pills ──────────────────────────────────────────────── */
-			.ikev2-pill {
-				display: inline-flex;
-				align-items: center;
-				gap: .4rem;
-				padding: .26rem .65rem;
-				border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-				border-radius: 999px;
-				background: color-mix(in srgb, currentColor 12%, transparent);
-				font-size: .78rem;
-				font-weight: 600;
-				line-height: 1.2;
-				white-space: nowrap;
-			}
-			.ikev2-pill::before {
-				content: "";
-				width: .48rem;
-				height: .48rem;
-				border-radius: 50%;
-				background: currentColor;
-				box-shadow: 0 0 0 .18rem color-mix(in srgb, currentColor 22%, transparent);
-			}
-			.ikev2-pill.good { color: var(--ikev2-good); }
-			.ikev2-pill.warn { color: var(--ikev2-warn); }
-			.ikev2-pill.bad { color: var(--ikev2-bad); }
-			.ikev2-pill.info { color: var(--ikev2-info); }
-			.ikev2-pill.neutral {
-				color: var(--ikev2-muted);
-				background: var(--ikev2-surface-2);
-				border-color: var(--ikev2-border);
-			}
+	/* ── Notes ──────────────────────────────────────────────── */
+	.ikev2-note {
+		padding: var(--ikev2-s3) var(--ikev2-s4);
+		border: 1px solid var(--ikev2-border);
+		border-left: 2px solid var(--ikev2-accent);
+		border-radius: var(--ikev2-radius-sm);
+		background: var(--ikev2-surface-inset);
+		font-size: 13px;
+		color: var(--ikev2-secondary);
+		line-height: 1.5;
+	}
+	.ikev2-note.warn {
+		border-left-color: var(--ikev2-warn);
+		background: color-mix(in srgb, var(--ikev2-warn) 6%, transparent);
+	}
+	.ikev2-note.bad {
+		border-left-color: var(--ikev2-bad);
+		background: color-mix(in srgb, var(--ikev2-bad) 6%, transparent);
+	}
 
-			/* ── Sections ───────────────────────────────────────────── */
-			.ikev2-section {
-				margin: var(--ikev2-s4) 0;
-				padding: var(--ikev2-s5);
-				border: 1px solid var(--ikev2-border);
-				border-radius: var(--ikev2-radius);
-				background: var(--ikev2-surface);
-				box-shadow: var(--ikev2-shadow);
-			}
-			.ikev2-section-head {
-				display: flex;
-				align-items: flex-start;
-				justify-content: space-between;
-				gap: 1rem;
-				margin-bottom: 1rem;
-			}
-			.ikev2-section-head > .ikev2-actions {
-				flex: none;
-				align-self: flex-start;
-			}
-			.ikev2-section-head > .ikev2-advanced-toggle {
-				flex: none;
-				align-self: flex-start;
-				margin-left: auto;
-			}
-			/* LuCI's own h3/h4 sizes differ per theme, so the section title is
-			   pinned here; otherwise the same heading changed size between
-			   pages depending on which tag the caller reached for. */
-			.ikev2-section-head h3,
-			.ikev2-section-head h4 {
-				margin: 0 0 var(--ikev2-s1);
-				font-size: 1.05rem;
-				font-weight: 700;
-				line-height: 1.3;
-				letter-spacing: -.012em;
-			}
-			.ikev2-section-head p { margin: 0; color: var(--ikev2-muted); line-height: 1.5; }
-			.ikev2-engine {
-				display: block;
-			}
-			.ikev2-engine-head {
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				gap: 1.25rem;
-			}
-			.ikev2-engine-state {
-				display: grid;
-				justify-items: start;
-				gap: .55rem;
-				min-width: 0;
-			}
-			.ikev2-engine-summary {
-				margin: 0;
-				max-width: 52rem;
-				color: var(--ikev2-muted);
-				line-height: 1.5;
-			}
-			.ikev2-engine-action {
-				display: flex;
-				align-items: center;
-				justify-content: flex-end;
-				flex-wrap: wrap;
-				gap: .65rem;
-				flex: none;
-			}
-			.ikev2-engine-action .cbi-button {
-				min-width: 11.5rem;
-			}
-			.ikev2-actions {
-				display: flex;
-				align-items: center;
-				flex-wrap: wrap;
-				gap: .6rem;
-			}
-			.ikev2-icon-button {
-				display: inline-flex !important;
-				align-items: center;
-				justify-content: center;
-				gap: .42rem;
-				min-height: 2.25rem;
-				padding: .42rem .72rem !important;
-				border-radius: var(--ikev2-radius-sm) !important;
-				font-weight: 600;
-				white-space: nowrap;
-			}
-			.ikev2-icon {
-				width: 1rem;
-				height: 1rem;
-				flex: none;
-				fill: none;
-				stroke: currentColor;
-				stroke-width: 1.9;
-				stroke-linecap: round;
-				stroke-linejoin: round;
-			}
+	/* ── Forms & editors ────────────────────────────────────── */
+	.ikev2-form-grid {
+		display: grid;
+		grid-template-columns: minmax(144px, 240px) minmax(240px, 1fr);
+		gap: var(--ikev2-s3) var(--ikev2-s5);
+		align-items: center;
+	}
+	.ikev2-form-grid-compact {
+		grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
+		align-items: start;
+	}
+	.ikev2-form-grid-compact > .ikev2-field-label { padding-top: var(--ikev2-s2); }
+	.ikev2-field-label { font-size: 13px; font-weight: 500; }
+	.ikev2-field-help {
+		display: block;
+		margin-top: 2px;
+		font-size: 12px;
+		font-weight: 400;
+		color: var(--ikev2-muted);
+		line-height: 1.45;
+	}
+	.ikev2-page input[type="text"],
+	.ikev2-page input[type="password"],
+	.ikev2-page input[type="number"],
+	.ikev2-page select,
+	.ikev2-page textarea {
+		height: auto;
+		min-height: 36px;
+		padding: var(--ikev2-s2) var(--ikev2-s3);
+		border: 1px solid var(--ikev2-border-strong);
+		border-radius: var(--ikev2-radius-sm);
+		background: var(--ikev2-surface-inset);
+		color: inherit;
+		font-size: 13px;
+		line-height: 1.35;
+		transition: border-color var(--ikev2-t) var(--ikev2-ease),
+			background-color var(--ikev2-t) var(--ikev2-ease);
+	}
+	.ikev2-page textarea,
+	.ikev2-page select[multiple] { min-height: 96px; }
+	.ikev2-page select:not([multiple]) {
+		appearance: none;
+		-webkit-appearance: none;
+		padding-right: 32px;
+		background-color: var(--ikev2-surface-inset);
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23808080' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");
+		background-repeat: no-repeat;
+		background-position: right 10px center;
+		background-size: 12px;
+	}
+	.ikev2-page input:focus,
+	.ikev2-page select:focus,
+	.ikev2-page textarea:focus {
+		outline: 2px solid color-mix(in srgb, var(--ikev2-accent) 45%, transparent);
+		outline-offset: -1px;
+		border-color: var(--ikev2-accent);
+	}
+	.ikev2-form-grid input[type="text"],
+	.ikev2-form-grid input[type="password"],
+	.ikev2-form-grid input[type="number"],
+	.ikev2-form-grid select,
+	.ikev2-form-grid textarea { width: 100%; max-width: 540px; }
+	.ikev2-form-grid-compact input[type="text"],
+	.ikev2-form-grid-compact input[type="password"],
+	.ikev2-form-grid-compact input[type="number"],
+	.ikev2-form-grid-compact select,
+	.ikev2-form-grid-compact textarea { max-width: none; }
+	.ikev2-file-picker {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: var(--ikev2-s2);
+		align-items: center;
+		min-width: 0;
+	}
+	.ikev2-file-picker > input[type="text"] { width: 100%; max-width: none; }
+	.ikev2-file-picker > .ikev2-result { grid-column: 1 / -1; }
+	.ikev2-choice-custom { display: grid; gap: var(--ikev2-s2); width: 100%; }
+	.ikev2-choice-custom > select,
+	.ikev2-choice-custom > input { max-width: none; }
+	.ikev2-dns-managed { margin-top: var(--ikev2-s4); }
+	.ikev2-dns-editor { display: grid; gap: var(--ikev2-s2); width: 100%; }
+	.ikev2-dns-endpoints { display: grid; gap: var(--ikev2-s2); }
+	.ikev2-dns-endpoint {
+		display: grid;
+		grid-template-columns: 184px minmax(0, 1fr) 36px;
+		align-items: center;
+		gap: var(--ikev2-s2);
+		padding: var(--ikev2-s2);
+		border: 1px solid var(--ikev2-border);
+		border-radius: var(--ikev2-radius);
+		background: var(--ikev2-surface-inset);
+	}
+	.ikev2-dns-editor-choosable .ikev2-dns-endpoint {
+		grid-template-columns: 168px 184px minmax(0, 1fr) 36px;
+	}
+	.ikev2-page .ikev2-dns-endpoint select,
+	.ikev2-page .ikev2-dns-endpoint input[type="text"],
+	.ikev2-page .ikev2-dns-endpoint .cbi-button {
+		width: 100%;
+		min-width: 0;
+		max-width: none;
+		height: 36px;
+		min-height: 36px;
+		padding-block: 0;
+		border-radius: var(--ikev2-radius-xs);
+		font-size: 13px;
+	}
+	.ikev2-page .ikev2-dns-endpoint input[type="text"] {
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	}
+	.ikev2-page .ikev2-dns-endpoint .cbi-button { padding-inline: 0; }
+	.ikev2-dns-empty {
+		padding: var(--ikev2-s3);
+		border: 1px dashed var(--ikev2-border-strong);
+		border-radius: var(--ikev2-radius-sm);
+		color: var(--ikev2-muted);
+		font-size: 13px;
+	}
+	.ikev2-dns-editor-actions { display: flex; justify-content: flex-start; }
+	.ikev2-segment-list { display: flex; flex-direction: column; gap: var(--ikev2-s3); }
+	.ikev2-segment-block {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ikev2-s3);
+		padding: var(--ikev2-s4);
+		border: 1px solid var(--ikev2-border);
+		border-radius: var(--ikev2-radius);
+		background: var(--ikev2-surface-inset);
+	}
+	.ikev2-segment-title { display: flex; align-items: center; gap: var(--ikev2-s2); }
+	.ikev2-segment-title strong { font-weight: 500; }
 
-			/* ── Key/value table ────────────────────────────────────── */
-			.ikev2-kv { width: 100%; border-collapse: collapse; }
-			.ikev2-kv td {
-				padding: .58rem .25rem;
-				border-top: 1px solid var(--ikev2-border);
-				vertical-align: top;
-				line-height: 1.45;
-			}
-			.ikev2-kv tr:first-child td { border-top: 0; }
-			.ikev2-kv td:first-child {
-				width: 34%;
-				padding-right: 1rem;
-				color: var(--ikev2-muted);
-			}
-			.ikev2-deps-summary {
-				padding: .8rem 1rem;
-				border: 1px solid var(--ikev2-border);
-				border-radius: var(--ikev2-radius-sm);
-				background: var(--ikev2-surface-2);
-			}
-			.ikev2-deps-summary h4 {
-				margin: 0 0 .55rem;
-				font-size: .82rem;
-				color: var(--ikev2-muted);
-			}
-			.ikev2-diagnostics {
-				margin-top: .85rem;
-				border: 1px solid var(--ikev2-border);
-				border-radius: var(--ikev2-radius-sm);
-				background: color-mix(in srgb, var(--ikev2-surface) 80%, transparent);
-			}
-			.ikev2-diagnostics > summary {
-				display: flex;
-				align-items: center;
-				gap: .5rem;
-				padding: .75rem .9rem;
-				cursor: pointer;
-				font-weight: 600;
-				list-style: none;
-			}
-			.ikev2-diagnostics > summary::-webkit-details-marker { display: none; }
-			.ikev2-diagnostics > summary::before {
-				content: "\\203A";
-				font-size: 1.2rem;
-				line-height: 1;
-				transition: transform .15s var(--ikev2-ease);
-			}
-			.ikev2-diagnostics[open] > summary::before { transform: rotate(90deg); }
-			.ikev2-diagnostics-body {
-				padding: 0 .9rem .8rem;
-				border-top: 1px solid var(--ikev2-border);
-			}
+	/* Scoped above bare class so page textarea floor never overrides editor heights. */
+	.ikev2-page .ikev2-domain-editor {
+		width: 100%;
+		min-height: 280px;
+		resize: vertical;
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: 13px;
+		line-height: 1.55;
+	}
+	.ikev2-page .ikev2-domain-editor-small { min-height: 144px; }
+	.ikev2-destination-editors {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--ikev2-s4);
+		margin: 0 0 var(--ikev2-s4);
+	}
+	.ikev2-destination-editors > .ikev2-section { min-width: 0; margin: 0; }
 
-			/* ── VPN user cards ─────────────────────────────────────── */
-			.ikev2-windows-app {
-				display: grid;
-				grid-template-columns: auto minmax(12rem, 1fr) auto auto;
-				align-items: center;
-				gap: .85rem;
-				width: 100%;
-				margin: 0 0 1rem;
-				padding: .7rem .8rem;
-				border: 1px solid var(--ikev2-border);
-				border-radius: var(--ikev2-radius-sm);
-				background: var(--ikev2-surface-2);
-			}
-			.ikev2-windows-app-mark {
-				display: grid;
-				place-content: center;
-				width: 2.35rem;
-				height: 2.35rem;
-				border-radius: var(--ikev2-radius-sm);
-				background: var(--ikev2-grad-soft);
-				color: var(--ikev2-accent);
-			}
-			.ikev2-windows-app-mark .ikev2-icon { width: 1.15rem; height: 1.15rem; }
-			.ikev2-windows-app-copy { display: grid; gap: .14rem; min-width: 0; }
-			.ikev2-windows-app-copy span { color: var(--ikev2-muted); font-size: .84rem; }
-			.ikev2-user-list { display: grid; gap: .75rem; }
-			.ikev2-user-card {
-				display: grid;
-				grid-template-columns: minmax(10rem, .8fr) minmax(18rem, 1.6fr) auto;
-				align-items: center;
-				gap: 1rem;
-				padding: .9rem 1rem;
-				border: 1px solid var(--ikev2-border);
-				border-radius: var(--ikev2-radius-sm);
-				background: var(--ikev2-surface-2);
-			}
-			.ikev2-user-identity {
-				display: flex;
-				align-items: center;
-				gap: .65rem;
-				min-width: 0;
-			}
-			.ikev2-user-avatar {
-				display: grid;
-				place-content: center;
-				width: 2.25rem;
-				height: 2.25rem;
-				flex: none;
-				border-radius: var(--ikev2-radius-sm);
-				background: var(--ikev2-grad-soft);
-				color: var(--ikev2-accent);
-				font-weight: 700;
-				text-transform: uppercase;
-			}
-			.ikev2-user-name {
-				display: block;
-				margin-bottom: .28rem;
-				overflow: hidden;
-				text-overflow: ellipsis;
-			}
-			.ikev2-session-list { display: grid; gap: .5rem; min-width: 0; }
-			.ikev2-session {
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				gap: .8rem;
-				min-width: 0;
-			}
-			.ikev2-session-main { min-width: 0; }
-			.ikev2-session-address {
-				display: block;
-				margin-bottom: .2rem;
-				font-weight: 600;
-				overflow-wrap: anywhere;
-			}
-			.ikev2-session-meta {
-				display: flex;
-				align-items: center;
-				flex-wrap: wrap;
-				gap: .3rem .75rem;
-				color: var(--ikev2-muted);
-				font-size: .82rem;
-			}
-			.ikev2-traffic {
-				display: inline-flex;
-				align-items: center;
-				gap: .22rem;
-				font-variant-numeric: tabular-nums;
-				white-space: nowrap;
-			}
-			.ikev2-traffic .ikev2-icon {
-				width: .78rem;
-				height: .78rem;
-				stroke-width: 2.25;
-			}
-			.ikev2-traffic.received { color: color-mix(in srgb, var(--ikev2-good) 78%, var(--ikev2-muted)); }
-			.ikev2-traffic.sent { color: color-mix(in srgb, var(--ikev2-info) 82%, var(--ikev2-muted)); }
-			.ikev2-user-actions {
-				display: flex;
-				align-items: center;
-				justify-content: flex-end;
-				flex-wrap: wrap;
-				gap: .45rem;
-			}
-			.ikev2-profile-actions {
-				display: inline-flex;
-				align-items: center;
-				gap: .35rem;
-				padding-right: .55rem;
-				margin-right: .1rem;
-				border-right: 1px solid var(--ikev2-border);
-			}
-			.ikev2-platform-action {
-				display: inline-grid !important;
-				place-content: center;
-				width: 2.35rem;
-				height: 2.35rem;
-				min-width: 2.35rem !important;
-				padding: 0 !important;
-			}
-			.ikev2-device-policy-scroll { overflow-x: auto; }
-			.ikev2-device-policy-table {
-				display: grid;
-				gap: .45rem;
-				min-width: 48rem;
-			}
-			.ikev2-device-policy-row {
-				display: grid;
-				grid-template-columns: minmax(12rem, 1.5fr) minmax(7rem, .65fr)
-					repeat(3, 4rem) minmax(9rem, .8fr) 2.6rem;
-				align-items: center;
-				gap: .65rem;
-				padding: .68rem .75rem;
-				border: 1px solid var(--ikev2-border);
-				border-radius: var(--ikev2-radius-sm);
-				background: var(--ikev2-surface-2);
-			}
-			.ikev2-device-policy-row.head {
-				padding-block: .3rem;
-				border: 0;
-				background: transparent;
-				color: var(--ikev2-muted);
-				font-size: .72rem;
-				font-weight: 600;
-				letter-spacing: .06em;
-				text-transform: uppercase;
-			}
-			.ikev2-device-policy-name { display: grid; gap: .18rem; min-width: 0; }
-			.ikev2-device-policy-name code { overflow-wrap: anywhere; }
-			.ikev2-device-policy-traffic {
-				color: var(--ikev2-muted);
-				font-size: .82rem;
-				font-variant-numeric: tabular-nums;
-				white-space: nowrap;
-			}
-			.ikev2-policy-check {
-				display: inline-grid;
-				place-content: center;
-				justify-self: start;
-				width: 2rem;
-				height: 2rem;
-				cursor: pointer;
-			}
-			.ikev2-policy-check input {
-				position: absolute;
-				opacity: 0;
-				pointer-events: none;
-			}
-			.ikev2-policy-check span {
-				display: grid;
-				place-content: center;
-				width: 1.2rem;
-				height: 1.2rem;
-				border: 1px solid var(--ikev2-border-strong);
-				border-radius: var(--ikev2-radius-xs);
-				background: var(--ikev2-surface);
-			}
-			.ikev2-policy-check input:checked + span {
-				border-color: transparent;
-				background: var(--ikev2-fill);
-			}
-			.ikev2-policy-check input:checked + span::after {
-				content: "\\2713";
-				color: #fff;
-				font-size: .78rem;
-				font-weight: 700;
-			}
-			.ikev2-policy-check input:focus-visible + span {
-				box-shadow: 0 0 0 3px color-mix(in srgb, var(--ikev2-accent) 24%, transparent);
-			}
-			.ikev2-policy-check input:disabled + span { opacity: .5; cursor: wait; }
-			.ikev2-policy-na { color: var(--ikev2-muted); }
-			.ikev2-square-action {
-				display: inline-grid !important;
-				place-content: center;
-				width: 2.35rem;
-				height: 2.35rem;
-				min-width: 2.35rem !important;
-				padding: 0 !important;
-			}
-			.ikev2-status-widget, .ikev2-tunnel-page {
-				--ikev2-muted: color-mix(in srgb, currentColor 75%, transparent);
-			}
-			.ikev2-status-widget { display: grid; gap: .75rem; }
-			.ikev2-widget-summary, .ikev2-widget-component-head {
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				flex-wrap: wrap;
-				gap: .5rem;
-			}
-			.ikev2-widget-overview {
-				display: grid;
-				grid-template-columns: repeat(2, minmax(0, 1fr));
-				gap: .85rem;
-			}
-			.ikev2-widget-component {
-				display: flex;
-				flex-direction: column;
-				min-width: 0;
-				padding: 1rem;
-				border: 1px solid var(--ikev2-border);
-				border-radius: var(--ikev2-radius-sm);
-				background: var(--ikev2-surface);
-			}
-			.ikev2-widget-component-label { font-weight: 600; font-size: .95rem; }
-			.ikev2-widget-component-detail {
-				margin: .65rem 0 0;
-				color: var(--ikev2-muted);
-				font-size: .85rem;
-				line-height: 1.5;
-			}
-			.ikev2-widget-component-meta {
-				display: flex;
-				align-items: center;
-				flex-wrap: wrap;
-				gap: .45rem 1.5rem;
-				margin-top: auto;
-				padding-top: .85rem;
-				font-size: .82rem;
-				color: var(--ikev2-muted);
-			}
-			.ikev2-widget-component-meta .ikev2-traffic { gap: .5rem; color: inherit; }
-			.ikev2-traffic-label { display: block; font-size: .73rem; margin-bottom: .1rem; }
-			.ikev2-widget-component-meta .ikev2-traffic strong { font-size: 1rem; }
+	/* ── Toggle switches & rows ─────────────────────────────── */
+	.ikev2-switch {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--ikev2-s2);
+		cursor: pointer;
+		user-select: none;
+	}
+	.ikev2-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+	.ikev2-switch-track {
+		position: relative;
+		flex: none;
+		width: 40px;
+		height: 22px;
+		--ikev2-switch-travel: 18px;
+		border-radius: 999px;
+		border: 1px solid var(--ikev2-border-strong);
+		background: var(--ikev2-surface-2);
+		transition: background-color var(--ikev2-t) var(--ikev2-ease),
+			border-color var(--ikev2-t) var(--ikev2-ease);
+	}
+	.ikev2-switch-track::after {
+		content: "";
+		position: absolute;
+		top: 2px;
+		left: 2px;
+		width: 16px;
+		height: 16px;
+		border-radius: 50%;
+		background: #ffffff;
+		transition: transform var(--ikev2-t) var(--ikev2-ease);
+	}
+	.ikev2-switch input:checked + .ikev2-switch-track {
+		background: var(--ikev2-accent);
+		border-color: transparent;
+	}
+	.ikev2-switch input:checked + .ikev2-switch-track::after {
+		transform: translateX(var(--ikev2-switch-travel));
+	}
+	.ikev2-switch input:focus-visible + .ikev2-switch-track {
+		outline: 2px solid var(--ikev2-accent);
+		outline-offset: 2px;
+	}
+	.ikev2-switch input:disabled + .ikev2-switch-track { opacity: .45; cursor: not-allowed; }
+	.ikev2-switch-text { font-weight: 500; }
+	.ikev2-toggle-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--ikev2-s4);
+		padding: var(--ikev2-s3) var(--ikev2-s4);
+		border: 1px solid var(--ikev2-border);
+		border-radius: var(--ikev2-radius-sm);
+		background: var(--ikev2-surface-inset);
+	}
+	.ikev2-toggle-row + .ikev2-toggle-row,
+	.ikev2-toggle-row + .ikev2-note { margin-top: var(--ikev2-s3); }
+	.ikev2-toggle-row .ikev2-toggle-text { font-size: 14px; font-weight: 500; }
+	.ikev2-toggle-row .ikev2-toggle-sub {
+		display: block;
+		margin-top: 2px;
+		font-size: 13px;
+		font-weight: 400;
+		color: var(--ikev2-muted);
+		line-height: 1.45;
+	}
+	.ikev2-toggle-controls {
+		display: inline-flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: var(--ikev2-s3);
+		flex: none;
+	}
 
-			.ikev2-tunnel-page { --ikev2-radius: 12px; --ikev2-radius-sm: 8px; }
-			.ikev2-tunnel-layout {
-				display: grid;
-				grid-template-columns: minmax(0, 1fr) minmax(16rem, .42fr);
-				gap: 1rem;
-				align-items: start;
-			}
-			.ikev2-tunnel-layout > *, .ikev2-tunnel-layout aside { min-width: 0; }
-			.ikev2-tunnel-layout .ikev2-section { margin-top: 0; }
-			.ikev2-connection-fields {
-				display: grid;
-				grid-template-columns: repeat(2, minmax(0, 1fr));
-				gap: 1.1rem 1rem;
-				margin-top: 1.1rem;
-			}
-			.ikev2-connection-field { display: grid; align-content: start; gap: .45rem; min-width: 0; }
-			.ikev2-connection-field .ikev2-field-label { min-height: 2.65rem; }
-			.ikev2-connection-field-wide { grid-column: 1 / -1; }
-			.ikev2-connection-field-wide .ikev2-field-label { min-height: 0; }
-			.ikev2-connection-field input, .ikev2-connection-field select { width: 100%; min-width: 0; }
-			.ikev2-tunnel-page .ikev2-advanced-toggle { width: auto; padding: .45rem .65rem; gap: .4rem; }
-			.ikev2-tunnel-stats { display: grid; gap: 1rem; }
-			.ikev2-tunnel-stat { min-width: 0; }
-			.ikev2-tunnel-stat + .ikev2-tunnel-stat {
-				border-top: 1px solid var(--ikev2-border);
-				padding-top: 1rem;
-			}
-			.ikev2-tunnel-stat-label { color: var(--ikev2-muted); font-size: .78rem; margin-bottom: .35rem; }
-			.ikev2-tunnel-stat .ikev2-card-value {
-				font-size: 1.2rem;
-				font-weight: 650;
-				overflow-wrap: anywhere;
-				font-variant-numeric: tabular-nums;
-			}
-			.ikev2-tunnel-stat .ikev2-card-detail { margin-top: .3rem; font-size: .8rem; overflow-wrap: anywhere; }
-			.ikev2-session-details { border-top: 1px solid var(--ikev2-border); padding-top: .75rem; }
-			.ikev2-session-details summary { font-size: .83rem; cursor: pointer; }
-			.ikev2-session-details .ikev2-tunnel-stat { padding-top: .75rem; }
-			.ikev2-tunnel-dns-values {
-				display: grid;
-				grid-template-columns: 9rem minmax(0, 1fr);
-				gap: .65rem 1rem;
-				margin: 0 0 1rem;
-			}
-			.ikev2-tunnel-dns-values dt { font-weight: 600; }
-			.ikev2-tunnel-dns-values dd { margin: 0; overflow-wrap: anywhere; }
-			.ikev2-tunnel-dns-values code { white-space: normal; }
-			.ikev2-dns-disclosure { margin: 1rem 0; border: 1px solid var(--ikev2-border); border-radius: var(--ikev2-radius); }
-			.ikev2-dns-disclosure > summary { padding: 1rem 1.25rem; cursor: pointer; font-weight: 600; }
-			.ikev2-dns-disclosure > summary .ikev2-pill { margin-left: .6rem; font-weight: 500; }
-			.ikev2-dns-disclosure[open] > summary { border-bottom: 1px solid var(--ikev2-border); }
-			.ikev2-dns-disclosure-body { padding: 1.25rem; }
-			.ikev2-dns-disclosure summary:focus-visible, .ikev2-session-details summary:focus-visible {
-				outline: 2px solid var(--ikev2-accent); outline-offset: 3px;
-			}
-			@media (max-width: 900px) {
-				.ikev2-tunnel-layout { grid-template-columns: 1fr; }
-				.ikev2-tunnel-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-				.ikev2-tunnel-stat + .ikev2-tunnel-stat { border-top: 0; padding-top: 0; }
-				.ikev2-tunnel-stats > .ikev2-tunnel-stat:nth-child(3) { grid-column: 1 / -1; }
-				.ikev2-session-details { grid-column: 1 / -1; }
-			}
-			@media (max-width: 600px) {
-				.ikev2-connection-fields { grid-template-columns: 1fr; }
-				.ikev2-connection-field .ikev2-field-label { min-height: 0; }
-				.ikev2-tunnel-dns-values { grid-template-columns: 1fr; gap: .4rem; }
-				.ikev2-tunnel-dns-values dd { margin-bottom: .5rem; }
-				.ikev2-tunnel-page .ikev2-section-head { display: flex; }
-				.ikev2-tunnel-page .ikev2-section-head > * { margin-bottom: 0; }
-			}
+	/* ── Inline result, advanced panel, empty state ─────────── */
+	.ikev2-result {
+		display: inline-flex;
+		align-items: flex-start;
+		gap: var(--ikev2-s1);
+		flex: 0 1 auto;
+		min-width: 0;
+		max-width: 520px;
+		font-size: 13px;
+		font-weight: 400;
+		line-height: 1.4;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+	.ikev2-result.busy { color: var(--ikev2-muted); }
+	.ikev2-result.ok { color: color-mix(in srgb, var(--ikev2-good) 80%, currentColor); }
+	.ikev2-result.warn { color: color-mix(in srgb, var(--ikev2-warn) 84%, currentColor); }
+	.ikev2-result.err { color: color-mix(in srgb, var(--ikev2-bad) 84%, currentColor); }
+	.ikev2-advanced {
+		margin-top: var(--ikev2-s4);
+		padding-top: var(--ikev2-s3);
+		border-top: 1px solid var(--ikev2-border);
+	}
+	.ikev2-advanced summary,
+	.ikev2-section > details > summary {
+		cursor: pointer;
+		font-size: 13px;
+		font-weight: 500;
+		margin-bottom: 0;
+		list-style: none;
+	}
+	.ikev2-advanced[open] > summary,
+	.ikev2-section > details[open] > summary { margin-bottom: var(--ikev2-s3); }
+	.ikev2-advanced summary::-webkit-details-marker { display: none; }
+	.ikev2-advanced summary::before {
+		content: "\\203A";
+		display: inline-block;
+		margin-right: var(--ikev2-s2);
+		color: var(--ikev2-muted);
+		transition: transform var(--ikev2-t) var(--ikev2-ease);
+	}
+	.ikev2-advanced[open] summary::before { transform: rotate(90deg); }
+	.ikev2-advanced-toggle {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 36px;
+		height: 36px;
+		padding: 0;
+		border: 1px solid var(--ikev2-border-strong);
+		border-radius: var(--ikev2-radius-sm);
+		background: var(--ikev2-surface-2);
+		color: var(--ikev2-secondary);
+		cursor: pointer;
+		transition: background-color var(--ikev2-t) var(--ikev2-ease),
+			border-color var(--ikev2-t) var(--ikev2-ease),
+			color var(--ikev2-t) var(--ikev2-ease);
+	}
+	.ikev2-advanced-toggle:hover { background: var(--ikev2-surface-hover); color: inherit; }
+	.ikev2-advanced-toggle.ikev2-advanced-open {
+		border-color: var(--ikev2-accent);
+		color: var(--ikev2-accent-ink);
+		background: var(--ikev2-accent-soft);
+	}
+	.ikev2-advanced-panel {
+		margin-top: var(--ikev2-s4);
+		padding-top: var(--ikev2-s4);
+		border-top: 1px solid var(--ikev2-border);
+	}
+	.ikev2-advanced-group + .ikev2-advanced-group { margin-top: var(--ikev2-s5); }
+	.ikev2-advanced-group > h4 {
+		margin: 0 0 var(--ikev2-s3);
+		font-size: 13px;
+		font-weight: 500;
+		color: var(--ikev2-muted);
+	}
+	.ikev2-panel-note {
+		margin: 0 0 var(--ikev2-s4);
+		font-size: 13px;
+		color: var(--ikev2-secondary);
+		line-height: 1.5;
+	}
+	.ikev2-empty {
+		padding: var(--ikev2-s6);
+		text-align: center;
+		color: var(--ikev2-muted);
+		border: 1px dashed var(--ikev2-border-strong);
+		border-radius: var(--ikev2-radius);
+		background: var(--ikev2-surface-inset);
+	}
 
-			/* ── Notes ──────────────────────────────────────────────── */
-			.ikev2-note {
-				padding: .9rem 1rem;
-				border: 1px solid color-mix(in srgb, var(--ikev2-info) 30%, var(--ikev2-border));
-				border-left: .26rem solid var(--ikev2-info);
-				border-radius: var(--ikev2-radius-sm);
-				background: color-mix(in srgb, var(--ikev2-info) 7%, transparent);
-				line-height: 1.5;
-			}
-			.ikev2-note.warn {
-				border-color: color-mix(in srgb, var(--ikev2-warn) 32%, var(--ikev2-border));
-				border-left-color: var(--ikev2-warn);
-				background: color-mix(in srgb, var(--ikev2-warn) 8%, transparent);
-			}
-			.ikev2-note.bad {
-				border-color: color-mix(in srgb, var(--ikev2-bad) 32%, var(--ikev2-border));
-				border-left-color: var(--ikev2-bad);
-				background: color-mix(in srgb, var(--ikev2-bad) 8%, transparent);
-			}
+	/* ── Service chips & network picker ─────────────────────── */
+	.ikev2-service-catalog {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--ikev2-s2) var(--ikev2-s6);
+		align-items: start;
+	}
+	.ikev2-chip-group { margin-bottom: var(--ikev2-s4); }
+	.ikev2-chip-group:last-child { margin-bottom: 0; }
+	.ikev2-chip-group h4 {
+		margin: 0 0 var(--ikev2-s2);
+		font-size: 12px;
+		font-weight: 500;
+		color: var(--ikev2-muted);
+	}
+	.ikev2-chips { display: flex; flex-wrap: wrap; gap: var(--ikev2-s2); }
+	.ikev2-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		height: 32px;
+		padding: 0 var(--ikev2-s3);
+		border: 1px solid var(--ikev2-border);
+		border-radius: var(--ikev2-radius-xs);
+		background: var(--ikev2-surface-2);
+		color: inherit;
+		cursor: pointer;
+		user-select: none;
+		font-size: 13px;
+		font-weight: 400;
+		transition: background-color var(--ikev2-t) var(--ikev2-ease),
+			border-color var(--ikev2-t) var(--ikev2-ease);
+	}
+	.ikev2-chip:hover { border-color: var(--ikev2-border-strong); background: var(--ikev2-surface-hover); }
+	.ikev2-chip.selected {
+		border-color: var(--ikev2-accent);
+		background: var(--ikev2-accent-soft);
+		font-weight: 500;
+	}
+	.ikev2-chip.broad { border-color: color-mix(in srgb, var(--ikev2-warn) 38%, var(--ikev2-border)); }
+	.ikev2-chip.broad.selected {
+		border-color: var(--ikev2-warn);
+		background: color-mix(in srgb, var(--ikev2-warn) 12%, transparent);
+	}
+	.ikev2-chip input { position: absolute; opacity: 0; width: 0; height: 0; }
+	.ikev2-chip-mark {
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: 11px;
+		color: var(--ikev2-muted);
+	}
+	.ikev2-chip.broad .ikev2-chip-mark {
+		font-weight: 600;
+		color: color-mix(in srgb, var(--ikev2-warn) 84%, currentColor);
+	}
+	.ikev2-service-editor {
+		margin-top: var(--ikev2-s4);
+		padding: var(--ikev2-s4);
+		border: 1px solid var(--ikev2-border-strong);
+		border-radius: var(--ikev2-radius);
+		background: var(--ikev2-surface-inset);
+	}
+	.ikev2-service-editor-heading {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--ikev2-s4);
+		margin-bottom: var(--ikev2-s4);
+	}
+	.ikev2-service-editor-heading h3 { margin: 0; font-size: 15px; font-weight: 500; }
+	.ikev2-picker-row { display: flex; align-items: center; gap: var(--ikev2-s2); }
+	.ikev2-picker-row > select { flex: 1; min-width: 0; }
+	.ikev2-picker-row > .cbi-button { flex: none; }
+	.ikev2-netpick-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		gap: var(--ikev2-s2);
+	}
+	.ikev2-netpick {
+		display: flex;
+		align-items: center;
+		gap: var(--ikev2-s3);
+		padding: var(--ikev2-s3);
+		border: 1px solid var(--ikev2-border);
+		border-radius: var(--ikev2-radius-sm);
+		background: var(--ikev2-surface-inset);
+		cursor: pointer;
+		transition: border-color var(--ikev2-t) var(--ikev2-ease),
+			background-color var(--ikev2-t) var(--ikev2-ease);
+	}
+	.ikev2-netpick:hover { border-color: var(--ikev2-border-strong); background: var(--ikev2-surface-2); }
+	.ikev2-netpick.selected {
+		border-color: var(--ikev2-accent);
+		background: var(--ikev2-accent-soft);
+	}
+	.ikev2-netpick input { position: absolute; opacity: 0; width: 0; height: 0; }
+	.ikev2-netpick-check {
+		flex: none;
+		width: 18px;
+		height: 18px;
+		border-radius: 4px;
+		border: 1px solid var(--ikev2-border-strong);
+		display: grid;
+		place-content: center;
+		color: var(--ikev2-on-fill);
+		font-size: 12px;
+		line-height: 1;
+	}
+	.ikev2-netpick.selected .ikev2-netpick-check {
+		background: var(--ikev2-accent);
+		border-color: transparent;
+	}
+	.ikev2-netpick.selected .ikev2-netpick-check::after { content: "\\2713"; }
+	.ikev2-netpick-body { min-width: 0; }
+	.ikev2-netpick-name { font-size: 13px; font-weight: 500; }
+	.ikev2-netpick-meta {
+		display: block;
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: 12px;
+		color: var(--ikev2-muted);
+		overflow-wrap: anywhere;
+	}
 
-			/* ── Forms ──────────────────────────────────────────────── */
-			.ikev2-form-grid {
-				display: grid;
-				grid-template-columns: minmax(9rem, 15rem) minmax(20rem, 1fr);
-				gap: .9rem 1.4rem;
-				align-items: center;
-			}
-			.ikev2-field-label { font-weight: 600; }
-			.ikev2-field-help {
-				display: block;
-				margin-top: .22rem;
-				font-size: .8rem;
-				font-weight: 400;
-				color: var(--ikev2-muted);
-			}
-			.ikev2-page input[type="text"],
-			.ikev2-page input[type="password"],
-			.ikev2-page input[type="number"],
-			.ikev2-page select,
-			.ikev2-page textarea {
-				border: 1px solid var(--ikev2-border);
-				border-radius: var(--ikev2-radius-sm);
-				/* The field ground is a tint of the page's own text colour, so
-				   the field follows the theme. Its foreground has to follow the
-				   same way - left to the user agent it stayed the light-theme
-				   field colour and the value went unreadable on a dark ground,
-				   the same failure the disabled button had. */
-				background: color-mix(in srgb, currentColor 3%, transparent);
-				color: inherit;
-				padding: var(--ikev2-s2) .65rem;
-				transition: border-color .14s var(--ikev2-ease), box-shadow .14s var(--ikev2-ease);
-			}
-			/* The bootstrap theme pins input and select to a fixed height: 30px
-			   with box-sizing: border-box. Together with the padding above that
-			   leaves roughly 12px for a line box that needs about 18px. Blink on
-			   macOS lets the glyphs overflow, but Edge on Windows clips the
-			   descenders of the selected option. Size these controls by their
-			   content and keep a floor that matches the buttons next to them. */
-			.ikev2-page input[type="text"],
-			.ikev2-page input[type="password"],
-			.ikev2-page input[type="number"],
-			.ikev2-page select,
-			.ikev2-page textarea {
-				height: auto;
-				min-height: 2.25rem;
-				line-height: 1.35;
-			}
-			.ikev2-page textarea,
-			.ikev2-page select[multiple] { min-height: 6rem; }
-			/* A native select is drawn by the platform, which honours our radius
-			   only loosely - next to a text field of the same radius its corners
-			   read as sharper. Take the control over and draw the chevron here.
-			   Its grey matches --ikev2-muted, which is theme-independent, so one
-			   colour is correct on both grounds. */
-			.ikev2-page select:not([multiple]) {
-				appearance: none;
-				-webkit-appearance: none;
-				padding-right: 2rem;
-				background-color: color-mix(in srgb, currentColor 3%, transparent);
-				background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23808080' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");
-				background-repeat: no-repeat;
-				background-position: right .62rem center;
-				background-size: .72rem;
-			}
-			.ikev2-form-grid input[type="text"],
-			.ikev2-form-grid input[type="password"],
-			.ikev2-form-grid input[type="number"] { width: 100%; max-width: 34rem; }
-			.ikev2-form-grid textarea,
-			.ikev2-form-grid select { width: 100%; max-width: 34rem; }
-			.ikev2-form-grid-compact {
-				grid-template-columns: minmax(13rem, 19rem) minmax(0, 1fr);
-				align-items: start;
-			}
-			.ikev2-form-grid-compact > .ikev2-field-label { padding-top: .48rem; }
-			.ikev2-form-grid-compact input[type="text"],
-			.ikev2-form-grid-compact input[type="password"],
-			.ikev2-form-grid-compact input[type="number"],
-			.ikev2-form-grid-compact select,
-			.ikev2-form-grid-compact textarea { max-width: none; }
-			.ikev2-file-picker {
-				display: grid;
-				grid-template-columns: minmax(0, 1fr) auto;
-				gap: .5rem;
-				align-items: center;
-				min-width: 0;
-			}
-			.ikev2-file-picker > input[type="text"] {
-				width: 100%;
-				min-width: 0;
-				max-width: none;
-			}
-			.ikev2-file-picker > .ikev2-result { grid-column: 1 / -1; }
-			.ikev2-choice-custom {
-				display: grid;
-				gap: .55rem;
-				width: 100%;
-			}
-			.ikev2-choice-custom > select,
-			.ikev2-choice-custom > input { max-width: none; }
-			.ikev2-choice-list {
-				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-				gap: .45rem;
-			}
-			.ikev2-choice-list label {
-				display: flex;
-				align-items: center;
-				gap: .5rem;
-				min-height: 2.4rem;
-				padding: .45rem .65rem;
-				border: 1px solid var(--ikev2-border);
-				border-radius: var(--ikev2-radius-sm);
-				background: var(--ikev2-surface);
-				cursor: pointer;
-			}
-			.ikev2-choice-list input { margin: 0; }
-			.ikev2-dns-managed { margin-top: 1rem; }
-			.ikev2-dns-preset-picker {
-				display: grid;
-				grid-template-columns: minmax(0, 1fr) auto;
-				gap: .55rem;
-				max-width: 34rem;
-			}
-			.ikev2-dns-preset-picker select { max-width: none; }
-			.ikev2-dns-editor {
-				display: grid;
-				gap: .55rem;
-				width: 100%;
-				max-width: none;
-			}
-			.ikev2-dns-endpoints { display: grid; gap: .45rem; }
-			/* One line per endpoint: where it came from, then the endpoint
-			   itself. A stacked row reads as several settings rather than one,
-			   and a list of them is hard to scan. The row wraps rather than
-			   squeezing the endpoint when the column is too narrow for both. */
-			/* One grid per row with fixed picker tracks, so every row in a list
-			   lines up whatever its longest option label happens to be, and the
-			   spacing between the controls is the same everywhere. Concentric
-			   corners: the row's radius is the controls' radius plus the padding
-			   between them - equal radii are what made the nesting look wrong. */
-			.ikev2-dns-endpoint {
-				display: grid;
-				grid-template-columns: 13rem minmax(0, 1fr) 2.4rem;
-				align-items: center;
-				gap: .5rem;
-				padding: .5rem;
-				border: 1px solid var(--ikev2-border);
-				border-radius: var(--ikev2-radius);
-			}
-			.ikev2-dns-editor-choosable .ikev2-dns-endpoint {
-				grid-template-columns: 13rem 13rem minmax(0, 1fr) 2.4rem;
-			}
-			.ikev2-page .ikev2-dns-endpoint select,
-			.ikev2-page .ikev2-dns-endpoint input[type="text"],
-			.ikev2-page .ikev2-dns-endpoint .cbi-button {
-				box-sizing: border-box;
-				width: 100%;
-				min-width: 0;
-				max-width: none;
-				height: 2.4rem;
-				min-height: 2.4rem;
-				padding-block: 0;
-				border-radius: .5rem;
-				font-size: .85rem;
-				line-height: 1.2;
-			}
-			.ikev2-page .ikev2-dns-endpoint input[type="text"] {
-				font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-			}
-			.ikev2-page .ikev2-dns-endpoint .cbi-button {
-				padding-inline: 0;
-			}
-			.ikev2-dns-empty {
-				padding: .58rem .7rem;
-				border: 1px dashed var(--ikev2-border);
-				border-radius: var(--ikev2-radius-sm);
-				color: var(--ikev2-muted);
-				font-size: .84rem;
-			}
-			.ikev2-segment-list {
-				display: flex;
-				flex-direction: column;
-				gap: .9rem;
-			}
-			.ikev2-segment-block {
-				display: flex;
-				flex-direction: column;
-				gap: .85rem;
-				padding: .95rem 1rem;
-				border: 1px solid var(--ikev2-border);
-				border-radius: var(--ikev2-radius-sm);
-				background: var(--ikev2-surface);
-			}
-			.ikev2-segment-title {
-				display: flex;
-				align-items: center;
-				gap: .5rem;
-			}
-			.ikev2-wide-button {
-				display: block;
-				width: 100%;
-				margin-top: .9rem;
-				text-align: center;
-			}
-			.ikev2-dns-editor-actions {
-				display: flex;
-				justify-content: flex-start;
-			}
-			.ikev2-page input:focus,
-			.ikev2-page select:focus,
-			.ikev2-page textarea:focus {
-				outline: none;
-				border-color: var(--ikev2-accent);
-				box-shadow: 0 0 0 3px color-mix(in srgb, var(--ikev2-accent) 24%, transparent);
-			}
-			.ikev2-readonly {
-				display: inline-block;
-				padding: .4rem .6rem;
-				border-radius: var(--ikev2-radius-sm);
-				background: var(--ikev2-surface-2);
-				font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-				overflow-wrap: anywhere;
-			}
+	/* ── Layout helpers & LuCI primitives ───────────────────── */
+	.ikev2-two-col {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--ikev2-s4);
+	}
+	.ikev2-inline-form {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: var(--ikev2-s2);
+	}
+	.ikev2-inline-form > input { flex: 1 1 180px; min-width: 160px; }
+	.ikev2-inline-form > select { flex: 1 1 220px; min-width: 180px; }
+	.ikev2-inline-form > .ikev2-device-picker { flex: 2 1 360px; min-width: 240px; }
+	.ikev2-inline-form > .ikev2-device-picker select { width: 100%; }
+	.ikev2-inline-form > .ikev2-device-picker + select { flex: 1 1 220px; max-width: 320px; }
+	.ikev2-inline-form > .cbi-button { margin-left: auto; }
+	.ikev2-page .cbi-tabmenu {
+		display: inline-flex;
+		width: auto;
+		max-width: 100%;
+		flex-wrap: wrap;
+		gap: var(--ikev2-s1);
+		margin: var(--ikev2-s4) 0;
+		padding: var(--ikev2-s1);
+		border: 1px solid var(--ikev2-border);
+		border-radius: 10px;
+		background: var(--ikev2-surface-inset);
+		list-style: none;
+	}
+	.ikev2-page .cbi-tabmenu li { margin: 0; border: 0; background: none; }
+	.ikev2-page .cbi-tabmenu li a {
+		display: block;
+		padding: 6px var(--ikev2-s3);
+		border-radius: var(--ikev2-radius-xs);
+		text-decoration: none;
+		font-size: 13px;
+		font-weight: 500;
+		color: var(--ikev2-muted);
+		transition: background-color var(--ikev2-t) var(--ikev2-ease),
+			color var(--ikev2-t) var(--ikev2-ease);
+	}
+	.ikev2-page .cbi-tabmenu li.cbi-tab a {
+		color: inherit;
+		background: var(--ikev2-surface-2);
+	}
+	.ikev2-page .cbi-tabmenu li:not(.cbi-tab) a:hover {
+		color: inherit;
+		background: var(--ikev2-surface);
+	}
+	.ikev2-page .table { margin: var(--ikev2-s2) 0 0; }
+	.ikev2-page .table .th,
+	.ikev2-page .table .td { vertical-align: middle; padding: var(--ikev2-s2) var(--ikev2-s3); }
+	.ikev2-page .table .tr.table-titles .th {
+		font-size: 12px;
+		font-weight: 500;
+		color: var(--ikev2-muted);
+	}
+	.ikev2-page .cbi-section-descr { color: var(--ikev2-muted); font-size: 13px; line-height: 1.5; }
+	.ikev2-page code {
+		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		font-size: 12px;
+	}
 
-			/* ── Buttons (scoped) ───────────────────────────────────── */
-			.ikev2-page .cbi-button {
-				display: inline-flex;
-				align-items: center;
-				justify-content: center;
-				box-sizing: border-box;
-				min-height: 2.35rem;
-				border-radius: var(--ikev2-radius-sm);
-				padding: .5rem 1rem;
-				border: 1px solid var(--ikev2-border);
-				background: var(--ikev2-surface-2);
-				font-weight: 600;
-				line-height: 1.2;
-				white-space: nowrap;
-				cursor: pointer;
-				transition: transform var(--ikev2-press) var(--ikev2-ease),
-					box-shadow .14s var(--ikev2-ease),
-					background .14s var(--ikev2-ease),
-					border-color .14s var(--ikev2-ease),
-					filter .14s var(--ikev2-ease);
-			}
-			.ikev2-page .cbi-button:hover {
-				background: color-mix(in srgb, currentColor 12%, transparent);
-				border-color: var(--ikev2-border-strong);
-			}
-			/* A press has to answer the pointer going down, not the click going
-			   up. The old rule only cancelled the hover lift, so a touch device
-			   - which never hovers - got no feedback at all until the action
-			   itself finished, and a slow action read as a dead button. */
-			.ikev2-page .cbi-button:active:not([disabled]) { transform: scale(.97); }
-			.ikev2-page .cbi-button-apply,
-			.ikev2-page .cbi-button-positive,
-			.ikev2-page .cbi-button-add,
-			.ikev2-page .cbi-button-save {
-				background: var(--ikev2-fill);
-				background-image: none;
-				border-color: transparent;
-				color: var(--ikev2-on-fill);
-				box-shadow: 0 6px 16px -10px var(--ikev2-fill);
-			}
-			.ikev2-page .cbi-button-apply:hover,
-			.ikev2-page .cbi-button-positive:hover,
-			.ikev2-page .cbi-button-add:hover,
-			.ikev2-page .cbi-button-save:hover {
-				background: var(--ikev2-fill-hover);
-				background-image: none;
-			}
-			.ikev2-page .cbi-button-action,
-			.ikev2-page .cbi-button-edit {
-				border-color: color-mix(in srgb, var(--ikev2-accent) 45%, var(--ikev2-border));
-				color: var(--ikev2-accent);
-			}
-			.ikev2-page .cbi-button-remove,
-			.ikev2-page .cbi-button-negative {
-				color: var(--ikev2-bad);
-				border-color: color-mix(in srgb, var(--ikev2-bad) 40%, var(--ikev2-border));
-			}
-			.ikev2-page .cbi-button-remove:hover,
-			.ikev2-page .cbi-button-negative:hover {
-				background: color-mix(in srgb, var(--ikev2-bad) 12%, transparent);
-			}
-			/* Only opacity was set here, so a disabled button kept the UA's own
-			   disabled colour - near-black at 30% - and vanished on a dark
-			   theme. The busy-state pattern disables the primary button while
-			   an action runs, so the label disappeared exactly while the
-			   operator was waiting on it. Opacity alone carries "disabled". */
-			.ikev2-page button[disabled] {
-				opacity: .55;
-				color: inherit;
-				cursor: wait;
-				transform: none;
-			}
+	/* ── Keyboard focus & press ─────────────────────────────── */
+	.ikev2-country-btn:active,
+	.ikev2-city-btn:active,
+	.ikev2-quick-link:active,
+	.ikev2-chip:active,
+	.ikev2-netpick:active,
+	.ikev2-advanced-toggle:active { transform: scale(.98); }
+	.ikev2-page .cbi-button:focus-visible,
+	.ikev2-quick-link:focus-visible,
+	.ikev2-advanced-toggle:focus-visible,
+	.ikev2-country-btn:focus-visible,
+	.ikev2-city-btn:focus-visible,
+	.ikev2-server-clear:focus-visible,
+	.ikev2-dns-disclosure > summary:focus-visible,
+	.ikev2-session-details summary:focus-visible,
+	.ikev2-diagnostics > summary:focus-visible,
+	.ikev2-advanced summary:focus-visible,
+	.ikev2-page .cbi-tabmenu li a:focus-visible,
+	.ikev2-chip:focus-within,
+	.ikev2-netpick:focus-within {
+		outline: 2px solid var(--ikev2-accent);
+		outline-offset: 2px;
+	}
 
-			/* ── Pointer and keyboard states ────────────────────────── */
-			/* :hover latches on a touch screen: the last thing tapped keeps the
-			   hover state until something else is. A lift that stays up reads
-			   as a stuck card, so the movement is scoped to pointers that can
-			   actually hover and leave. The colour and shadow hovers above are
-			   harmless when they latch and stay unscoped. */
-			@media (hover: hover) and (pointer: fine) {
-				.ikev2-card:hover { transform: translateY(-3px); }
-				.ikev2-quick-link:hover { transform: translateY(-1px); }
-				.ikev2-page .cbi-button:hover:not([disabled]) { transform: translateY(-1px); }
-			}
-			/* After the hover block on purpose. A press is also a hover on a
-			   mouse, both selectors weigh the same, so the later rule is the
-			   one that decides - and a press must beat a lift. */
-			.ikev2-page .cbi-button:active:not([disabled]),
-			.ikev2-quick-link:active,
-			.ikev2-chip:active,
-			.ikev2-netpick:active,
-			.ikev2-service-option:active,
-			.ikev2-advanced-toggle:active { transform: scale(.97); }
-			.ikev2-page .cbi-button:focus-visible,
-			.ikev2-quick-link:focus-visible,
-			.ikev2-advanced-toggle:focus-visible,
-			.ikev2-page .cbi-tabmenu li a:focus-visible,
-			.ikev2-diagnostics > summary:focus-visible,
-			.ikev2-advanced summary:focus-visible,
-			.ikev2-netpick:focus-within,
-			.ikev2-service-option:focus-within {
-				outline: none;
-				box-shadow: 0 0 0 3px color-mix(in srgb, var(--ikev2-accent) 24%, transparent);
-			}
-			/* The gradient buttons already carry a shadow; adding the ring to it
-			   keeps both rather than replacing the lift shadow with the ring. */
-			.ikev2-page .cbi-button-apply:focus-visible,
-			.ikev2-page .cbi-button-positive:focus-visible,
-			.ikev2-page .cbi-button-add:focus-visible,
-			.ikev2-page .cbi-button-save:focus-visible {
-				box-shadow: 0 8px 20px -10px var(--ikev2-accent),
-					0 0 0 3px color-mix(in srgb, var(--ikev2-accent) 32%, transparent);
-			}
-			/* ── Toggle switch ──────────────────────────────────────── */
-			.ikev2-switch {
-				display: inline-flex;
-				align-items: center;
-				gap: .6rem;
-				cursor: pointer;
-				user-select: none;
-			}
-			.ikev2-switch input {
-				position: absolute;
-				opacity: 0;
-				width: 0;
-				height: 0;
-			}
-			.ikev2-switch-track {
-				position: relative;
-				flex: none;
-				width: 3.05rem;
-				height: 1.7rem;
-				/* Track padding box (3.05rem less the 1px borders) minus the
-				   knob and its inset at each end. Kept as a token so the two
-				   knob rules below cannot drift apart. */
-				--ikev2-switch-travel: 1.275rem;
-				border-radius: 999px;
-				border: 1px solid var(--ikev2-border);
-				background: var(--ikev2-surface-2);
-				transition: background .16s var(--ikev2-ease), border-color .16s var(--ikev2-ease);
-			}
-			.ikev2-switch-track::after {
-				content: "";
-				position: absolute;
-				top: 50%;
-				left: .2rem;
-				transform: translate(0, -50%);
-				width: 1.25rem;
-				height: 1.25rem;
-				border-radius: 50%;
-				background: #fff;
-				box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
-				transition: transform .16s var(--ikev2-ease);
-			}
-			.ikev2-switch input:checked + .ikev2-switch-track {
-				background: var(--ikev2-fill);
-				border-color: transparent;
-			}
-			.ikev2-switch input:checked + .ikev2-switch-track::after {
-				transform: translate(var(--ikev2-switch-travel), -50%);
-			}
-			.ikev2-switch input:focus-visible + .ikev2-switch-track {
-				box-shadow: 0 0 0 3px color-mix(in srgb, var(--ikev2-accent) 24%, transparent);
-			}
-			.ikev2-switch input:disabled + .ikev2-switch-track { opacity: .5; cursor: not-allowed; }
-			.ikev2-switch-text { font-weight: 600; }
+	/* ── Busy spinner ───────────────────────────────────────── */
+	.ikev2-spin {
+		display: inline-block;
+		width: 12px;
+		height: 12px;
+		margin-right: var(--ikev2-s2);
+		border: 1.5px solid currentColor;
+		border-right-color: transparent;
+		border-radius: 50%;
+		vertical-align: -2px;
+		animation: ikev2-spin .7s linear infinite;
+	}
+	@keyframes ikev2-spin { to { transform: rotate(360deg); } }
 
-			/* ── Toggle row (label + switch on one line) ─────────────── */
-			.ikev2-toggle-row {
-				margin-top: 1rem;
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				gap: 1rem;
-				padding: .85rem 1rem;
-				border: 1px solid var(--ikev2-border);
-				border-radius: var(--ikev2-radius-sm);
-				background: var(--ikev2-surface-2);
-			}
-			.ikev2-toggle-row .ikev2-toggle-text { font-weight: 600; }
-			.ikev2-toggle-row .ikev2-toggle-sub {
-				display: block;
-				font-weight: 400;
-				font-size: .86rem;
-				color: var(--ikev2-muted);
-				margin-top: .15rem;
-			}
+	/* ── Accessibility ──────────────────────────────────────── */
+	@media (prefers-reduced-motion: reduce) {
+		.ikev2-page *,
+		.ikev2-page *::before,
+		.ikev2-page *::after {
+			transition-duration: .01ms !important;
+			animation-duration: .01ms !important;
+		}
+		.ikev2-page .cbi-button:active,
+		.ikev2-country-btn:active,
+		.ikev2-city-btn:active,
+		.ikev2-quick-link:active,
+		.ikev2-chip:active,
+		.ikev2-netpick:active { transform: none; }
+		.ikev2-spin { animation: none; opacity: .55; }
+	}
+	@media (prefers-reduced-transparency: reduce) {
+		.ikev2-page {
+			--ikev2-border: color-mix(in srgb, currentColor 24%, transparent);
+			--ikev2-border-strong: color-mix(in srgb, currentColor 34%, transparent);
+		}
+	}
+	@media (prefers-contrast: more) {
+		.ikev2-page {
+			--ikev2-border: currentColor;
+			--ikev2-border-strong: currentColor;
+			--ikev2-muted: inherit;
+			--ikev2-secondary: inherit;
+		}
+		.ikev2-page .cbi-button,
+		.ikev2-card,
+		.ikev2-section,
+		.ikev2-chip,
+		.ikev2-netpick,
+		.ikev2-country-btn,
+		.ikev2-city-btn,
+		.ikev2-pill { border-width: 2px; }
+	}
 
-			/* ── Inline action result (next to buttons) ──────────────── */
-			/* A result line is where a failure explains itself, so it wraps
-			   instead of being cut off. Clipping it to one line turned the
-			   longer messages - the ones that say what to do about the
-			   failure - into an unreadable fragment. */
-			.ikev2-result {
-				display: inline-flex;
-				align-items: flex-start;
-				gap: .35rem;
-				flex: 0 1 auto;
-				min-width: 0;
-				max-width: 34rem;
-				font-size: .88rem;
-				font-weight: 500;
-				line-height: 1.4;
-				text-align: left;
-				white-space: normal;
-				overflow-wrap: anywhere;
-			}
-			.ikev2-result.busy { color: var(--ikev2-muted); }
-			.ikev2-result.ok { color: var(--ikev2-good, #16a34a); }
-			.ikev2-result.warn { color: var(--ikev2-warn, #d97706); }
-			.ikev2-result.err { color: var(--ikev2-bad, #dc2626); }
-			.ikev2-save-bar {
-				margin-top: 1.4rem;
-				padding-top: 1.1rem;
-				border-top: 1px solid var(--ikev2-border);
-			}
-
-			/* ── Advanced disclosure ────────────────────────────────── */
-			.ikev2-advanced {
-				margin-top: 1.1rem;
-				border-top: 1px solid var(--ikev2-border);
-				padding-top: .9rem;
-			}
-			.ikev2-advanced summary,
-			.ikev2-section > details > summary {
-				cursor: pointer;
-				font-weight: 600;
-				margin-bottom: .9rem;
-				list-style: none;
-			}
-			.ikev2-advanced summary::-webkit-details-marker { display: none; }
-			.ikev2-advanced summary::before {
-				content: "\\203A";
-				display: inline-block;
-				margin-right: .5rem;
-				transition: transform .15s var(--ikev2-ease);
-			}
-			.ikev2-advanced[open] summary::before { transform: rotate(90deg); }
-			.ikev2-advanced-toggle {
-				display: inline-flex;
-				align-items: center;
-				justify-content: center;
-				flex: none;
-				width: 2.1rem;
-				height: 2.1rem;
-				padding: 0;
-				border: 1px solid var(--ikev2-border-strong);
-				border-radius: var(--ikev2-radius-sm);
-				background: var(--ikev2-surface);
-				color: inherit;
-				cursor: pointer;
-				transition: transform var(--ikev2-press) var(--ikev2-ease),
-					background .15s var(--ikev2-ease), border-color .15s var(--ikev2-ease),
-					color .15s var(--ikev2-ease);
-			}
-			.ikev2-advanced-toggle:hover {
-				background: var(--ikev2-surface-2);
-				border-color: var(--ikev2-accent);
-			}
-			.ikev2-advanced-toggle.ikev2-advanced-open {
-				border-color: var(--ikev2-accent);
-				color: var(--ikev2-accent);
-				background: color-mix(in srgb, var(--ikev2-accent) 12%, transparent);
-			}
-			.ikev2-advanced-panel {
-				margin-top: 1.1rem;
-				padding-top: .9rem;
-				border-top: 1px solid var(--ikev2-border);
-			}
-			.ikev2-advanced-group + .ikev2-advanced-group { margin-top: 1.1rem; }
-			.ikev2-advanced-group > h4 {
-				margin: 0 0 .7rem;
-				font-size: .86rem;
-				font-weight: 600;
-				letter-spacing: .02em;
-				color: var(--ikev2-muted);
-			}
-
-			.ikev2-panel-note {
-				margin: 0 0 1rem;
-				color: var(--ikev2-muted);
-				line-height: 1.5;
-			}
-
-			/* ── Password row ───────────────────────────────────────── */
-			.ikev2-password {
-				display: flex;
-				align-items: center;
-				gap: .45rem;
-				min-width: 15rem;
-			}
-			.ikev2-password code {
-				flex: 1;
-				padding: .35rem .5rem;
-				border-radius: var(--ikev2-radius-sm);
-				background: var(--ikev2-surface-2);
-				user-select: all;
-				overflow-wrap: anywhere;
-			}
-
-			/* ── Empty state ────────────────────────────────────────── */
-			.ikev2-empty {
-				padding: 1.6rem;
-				text-align: center;
-				color: var(--ikev2-muted);
-				border: 1px dashed var(--ikev2-border-strong);
-				border-radius: var(--ikev2-radius);
-				background: var(--ikev2-surface);
-			}
-
-			/* ── Service catalog ────────────────────────────────────── */
-			.ikev2-service-grid {
-				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-				gap: .9rem;
-			}
-			.ikev2-service-group {
-				padding: .95rem 1rem;
-				border: 1px solid var(--ikev2-border);
-				border-radius: var(--ikev2-radius);
-				background: var(--ikev2-surface);
-				transition: border-color .14s var(--ikev2-ease), box-shadow .14s var(--ikev2-ease);
-			}
-			.ikev2-service-group:hover {
-				border-color: var(--ikev2-border-strong);
-				box-shadow: var(--ikev2-shadow);
-			}
-			.ikev2-service-group h4 {
-				margin: 0 0 .6rem;
-				padding-bottom: .45rem;
-				border-bottom: 1px solid var(--ikev2-border);
-				font-weight: 700;
-			}
-			.ikev2-service-option {
-				display: flex;
-				align-items: flex-start;
-				gap: .55rem;
-				margin: .15rem -.4rem;
-				padding: .35rem .4rem;
-				border-radius: var(--ikev2-radius-sm);
-				cursor: pointer;
-				transition: transform var(--ikev2-press) var(--ikev2-ease),
-					background .12s var(--ikev2-ease);
-			}
-			.ikev2-service-option:hover { background: var(--ikev2-surface-2); }
-
-			/* ── Compact selectable chips (service catalog) ──────────── */
-			.ikev2-chip-group { margin-bottom: 1rem; }
-			.ikev2-chip-group:last-child { margin-bottom: 0; }
-			.ikev2-chip-group h4 {
-				margin: 0 0 .55rem;
-				font-size: .72rem;
-				font-weight: 600;
-				letter-spacing: .06em;
-				text-transform: uppercase;
-				color: var(--ikev2-muted);
-			}
-			.ikev2-chips { display: flex; flex-wrap: wrap; gap: .45rem; }
-			.ikev2-chip {
-				display: inline-flex;
-				align-items: center;
-				gap: .35rem;
-				padding: .32rem .7rem;
-				border: 1px solid var(--ikev2-border);
-				border-radius: 999px;
-				background: var(--ikev2-surface-2);
-				color: inherit;
-				cursor: pointer;
-				user-select: none;
-				font-size: .85rem;
-				font-weight: 600;
-				line-height: 1.3;
-				transition: transform var(--ikev2-press) var(--ikev2-ease),
-					background .12s var(--ikev2-ease), border-color .12s var(--ikev2-ease),
-					color .12s var(--ikev2-ease);
-			}
-			.ikev2-chip:hover { border-color: var(--ikev2-border-strong); }
-			.ikev2-chip:focus-within {
-				border-color: var(--ikev2-accent);
-				box-shadow: 0 0 0 2px color-mix(in srgb, var(--ikev2-accent) 22%, transparent);
-			}
-			.ikev2-chip.selected {
-				border-color: transparent;
-				background: var(--ikev2-fill);
-				color: var(--ikev2-on-fill);
-			}
-			.ikev2-chip.broad {
-				border-color: color-mix(in srgb, var(--ikev2-warn) 45%, var(--ikev2-border));
-			}
-			.ikev2-chip.broad.selected { background: var(--ikev2-warn); }
-			.ikev2-chip input { position: absolute; opacity: 0; width: 0; height: 0; }
-			.ikev2-chip-mark { font-size: .7rem; opacity: .65; }
-			.ikev2-service-editor {
-				margin-top: 1rem;
-				padding: 1rem;
-				border: 1px solid var(--ikev2-border-strong);
-				border-radius: var(--ikev2-radius);
-				background: var(--ikev2-surface-2);
-			}
-			.ikev2-service-editor h3 { margin: 0 0 1rem; }
-			.ikev2-picker-row {
-				display: flex;
-				align-items: center;
-				gap: .5rem;
-			}
-			.ikev2-picker-row > select { flex: 1; min-width: 0; }
-			.ikev2-picker-row > .cbi-button { flex: none; }
-
-			/* ── Network picker (selectable cards) ──────────────────── */
-			.ikev2-netpick-grid {
-				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-				gap: .7rem;
-			}
-			.ikev2-netpick {
-				display: flex;
-				align-items: center;
-				gap: .7rem;
-				padding: .7rem .85rem;
-				border: 1px solid var(--ikev2-border);
-				border-radius: var(--ikev2-radius-sm);
-				background: var(--ikev2-surface-2);
-				cursor: pointer;
-				transition: transform var(--ikev2-press) var(--ikev2-ease),
-					border-color .14s var(--ikev2-ease), background .14s var(--ikev2-ease),
-					box-shadow .14s var(--ikev2-ease);
-			}
-			.ikev2-netpick:hover { border-color: var(--ikev2-border-strong); }
-			.ikev2-netpick.selected {
-				border-color: var(--ikev2-accent);
-				background: var(--ikev2-grad-soft);
-				box-shadow: 0 0 0 1px var(--ikev2-accent) inset;
-			}
-			.ikev2-netpick input { position: absolute; opacity: 0; width: 0; height: 0; }
-			.ikev2-netpick-check {
-				flex: none;
-				width: 1.3rem;
-				height: 1.3rem;
-				border-radius: var(--ikev2-radius-xs);
-				border: 1.5px solid var(--ikev2-border-strong);
-				display: grid;
-				place-content: center;
-				color: #fff;
-				font-size: .82rem;
-				line-height: 1;
-				transition: background .14s var(--ikev2-ease), border-color .14s var(--ikev2-ease);
-			}
-			.ikev2-netpick.selected .ikev2-netpick-check {
-				background: var(--ikev2-fill);
-				border-color: transparent;
-			}
-			.ikev2-netpick.selected .ikev2-netpick-check::after { content: "\\2713"; }
-			.ikev2-netpick-body { min-width: 0; }
-			.ikev2-netpick-name { font-weight: 600; }
-			.ikev2-netpick-meta {
-				display: block;
-				font-size: .8rem;
-				color: var(--ikev2-muted);
-				overflow-wrap: anywhere;
-			}
-			.ikev2-actions.end { justify-content: flex-end; }
-			/* status on the left, action button hard-right (bottom of a block) */
-			.ikev2-actions.spread { justify-content: space-between; width: 100%; }
-			/* a block's primary actions, separated and right-aligned at the bottom */
-			.ikev2-actions.bar {
-				justify-content: flex-end;
-				margin-top: 1.2rem;
-				padding-top: 1rem;
-				border-top: 1px solid var(--ikev2-border);
-			}
-			.ikev2-card.third { grid-column: span 4; }
-
-			/* ── Tags ───────────────────────────────────────────────── */
-			.ikev2-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
-			.ikev2-tag {
-				display: inline-block;
-				margin-left: .4rem;
-				padding: .12rem .45rem;
-				border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-				border-radius: 999px;
-				background: color-mix(in srgb, currentColor 10%, transparent);
-				font-size: .7rem;
-				font-weight: 600;
-				vertical-align: middle;
-			}
-			.ikev2-tags .ikev2-tag { margin-left: 0; }
-			.ikev2-tag.warn { color: var(--ikev2-warn); }
-			.ikev2-tag.good { color: var(--ikev2-good); }
-			.ikev2-tag-x {
-				margin-left: .4rem;
-				padding: 0;
-				border: 0;
-				background: none;
-				color: inherit;
-				cursor: pointer;
-				opacity: .55;
-				font-size: 1rem;
-				line-height: 1;
-			}
-			.ikev2-tag-x:hover { opacity: 1; color: var(--ikev2-bad); }
-
-			/* ── Layout helpers ─────────────────────────────────────── */
-			.ikev2-two-col {
-				display: grid;
-				grid-template-columns: repeat(2, minmax(0, 1fr));
-				gap: 1rem;
-			}
-			.ikev2-inline-form {
-				display: flex;
-				align-items: center;
-				flex-wrap: wrap;
-				gap: .55rem;
-			}
-			/* Inputs/selects share the row width; the action button is pushed to the
-			   right edge so it lines up with the bottom-right convention. */
-			.ikev2-inline-form > input { flex: 1 1 12rem; min-width: 10rem; }
-			.ikev2-inline-form > select { flex: 1 1 15rem; min-width: 12rem; }
-			.ikev2-inline-form > .ikev2-device-picker { flex: 2 1 30rem; min-width: 20rem; }
-			.ikev2-inline-form > .ikev2-device-picker select { width: 100%; }
-			.ikev2-inline-form > .ikev2-device-picker + select {
-				flex: 1 1 18rem;
-				max-width: 24rem;
-			}
-			.ikev2-inline-form > .cbi-button { margin-left: auto; }
-			.ikev2-status-box {
-				margin: .9rem 0 0;
-				padding: .75rem .9rem;
-				border: 1px solid var(--ikev2-border);
-				border-radius: var(--ikev2-radius-sm);
-				background: var(--ikev2-surface-2);
-				font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-				font-size: .82rem;
-				white-space: pre-wrap;
-			}
-			.ikev2-service-catalog {
-				display: grid;
-				grid-template-columns: repeat(2, minmax(0, 1fr));
-				gap: .4rem 2rem;
-				align-items: start;
-			}
-			/* Scoped to the page on purpose: the shared .ikev2-page textarea
-			   floor is a class plus an element, so a bare class selector here
-			   loses the cascade and every editor stayed at the 6rem floor. */
-			.ikev2-page .ikev2-domain-editor {
-				width: 100%;
-				min-height: 19rem;
-				resize: vertical;
-				font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-				line-height: 1.5;
-			}
-			.ikev2-page .ikev2-domain-editor-small { min-height: 9rem; }
-			.ikev2-destination-editors {
-				display: grid;
-				grid-template-columns: repeat(2, minmax(0, 1fr));
-				gap: 1rem;
-				margin: 1.1rem 0;
-			}
-			.ikev2-destination-editors > .ikev2-section {
-				min-width: 0;
-				margin: 0;
-			}
-			.ikev2-toggle-controls {
-				display: inline-flex;
-				align-items: center;
-				justify-content: flex-end;
-				gap: .65rem;
-				flex: none;
-			}
-			.ikev2-service-editor-heading {
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				gap: 1rem;
-				margin-bottom: 1rem;
-			}
-			.ikev2-service-editor-heading h3 { margin: 0; }
-
-			/* ── LuCI primitives inside page ────────────────────────── */
-			/* A segmented control is the width of its segments. Stretched to the
-			   content column it stopped reading as a control and started
-			   reading as a toolbar with three links parked at the left. */
-			.ikev2-page .cbi-tabmenu {
-				display: inline-flex;
-				width: auto;
-				max-width: 100%;
-				flex-wrap: wrap;
-				gap: var(--ikev2-s1);
-				margin: var(--ikev2-s4) 0;
-				padding: var(--ikev2-s1);
-				border: 1px solid var(--ikev2-border);
-				border-radius: 999px;
-				background: var(--ikev2-surface);
-				list-style: none;
-			}
-			.ikev2-page .cbi-tabmenu li {
-				margin: 0;
-				border: 0;
-				background: none;
-			}
-			.ikev2-page .cbi-tabmenu li a {
-				display: block;
-				padding: .45rem 1.1rem;
-				border-radius: 999px;
-				text-decoration: none;
-				font-weight: 600;
-				color: var(--ikev2-muted);
-				transition: background .14s var(--ikev2-ease), color .14s var(--ikev2-ease);
-			}
-			.ikev2-page .cbi-tabmenu li.cbi-tab a {
-				color: var(--ikev2-on-fill);
-				background: var(--ikev2-fill);
-			}
-			.ikev2-page .cbi-tabmenu li:not(.cbi-tab) a:hover {
-				color: inherit;
-				background: var(--ikev2-surface-2);
-			}
-			.ikev2-page .cbi-tabmenu li.cbi-tab-disabled a:hover {
-				color: var(--ikev2-muted);
-				background: var(--ikev2-surface-2);
-			}
-			.ikev2-page .table { margin: .4rem 0 0; }
-			.ikev2-page .table .th,
-			.ikev2-page .table .td { vertical-align: middle; padding: .55rem .6rem; }
-			.ikev2-page .table .tr.table-titles .th {
-				font-size: .72rem;
-				letter-spacing: .06em;
-				text-transform: uppercase;
-				color: var(--ikev2-muted);
-			}
-			.ikev2-page .cbi-section-descr { color: var(--ikev2-muted); line-height: 1.5; }
-			.ikev2-page code {
-				font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-			}
-
-			/* ── Busy state ─────────────────────────────────────────── */
-			.ikev2-spin {
-				display: inline-block;
-				width: .85em;
-				height: .85em;
-				margin-right: .45rem;
-				border: 2px solid currentColor;
-				border-right-color: transparent;
-				border-radius: 50%;
-				vertical-align: -.12em;
-				animation: ikev2-spin .6s linear infinite;
-			}
-			@keyframes ikev2-spin { to { transform: rotate(360deg); } }
-
-			/* ── Motion / a11y ──────────────────────────────────────── */
-			/* Cutting the transition alone left every end state in place, so a
-			   reduced-motion user still got the card lift and the press scale -
-			   just delivered as a jump, which is the part that provokes. Remove
-			   the movement and keep the colour and border changes, which are
-			   what actually says "this is the control you are on". */
-			@media (prefers-reduced-motion: reduce) {
-				.ikev2-page *,
-				.ikev2-page *::before,
-				.ikev2-page *::after {
-					transition-duration: .01ms !important;
-					animation-duration: .01ms !important;
-				}
-				.ikev2-card:hover,
-				.ikev2-quick-link:hover,
-				.ikev2-page .cbi-button:hover,
-				.ikev2-page .cbi-button:active,
-				.ikev2-quick-link:active,
-				.ikev2-chip:active,
-				.ikev2-netpick:active,
-				.ikev2-service-option:active,
-				.ikev2-advanced-toggle:active { transform: none; }
-				.ikev2-spin { animation: none; opacity: .55; }
-				/* The knob still has to say which side it is on; it just gets
-				   there without travelling. */
-				.ikev2-switch-track::after { transition: none; }
-			}
-
-			/* The surfaces here are neutral-grey tints rather than backdrop
-			   glass, so the fix is opacity, not blur: raise every tint until it
-			   separates on its own and drop the decorative gradient washes. */
-			@media (prefers-reduced-transparency: reduce) {
-				.ikev2-page {
-					--ikev2-surface: rgba(128, 128, 128, .14);
-					--ikev2-surface-2: rgba(128, 128, 128, .22);
-					--ikev2-border: rgba(128, 128, 128, .42);
-					--ikev2-border-strong: rgba(128, 128, 128, .6);
-					--ikev2-grad-soft: rgba(128, 128, 128, .22);
-				}
-				.ikev2-hero { background: var(--ikev2-surface); }
-				.ikev2-card::before { opacity: 1; }
-			}
-
-			/* Near-solid grounds and a border that is present rather than
-			   implied. Muted text stops being a tint of the background. */
-			@media (prefers-contrast: more) {
-				.ikev2-page {
-					--ikev2-surface: rgba(128, 128, 128, .16);
-					--ikev2-surface-2: rgba(128, 128, 128, .26);
-					--ikev2-border: currentColor;
-					--ikev2-border-strong: currentColor;
-					--ikev2-muted: inherit;
-					--ikev2-shadow: none;
-					--ikev2-shadow-lg: none;
-				}
-				.ikev2-hero { background: var(--ikev2-surface); }
-				.ikev2-page .cbi-button,
-				.ikev2-card,
-				.ikev2-section,
-				.ikev2-chip,
-				.ikev2-netpick,
-				.ikev2-pill { border-width: 2px; }
-				.ikev2-card::before { opacity: 1; }
-			}
-
-			/* ── Responsive ─────────────────────────────────────────── */
-			@media (max-width: 900px) {
-				.ikev2-service-catalog { grid-template-columns: 1fr; }
-				.ikev2-card { grid-column: span 6; }
-				.ikev2-card.wide { grid-column: 1 / -1; }
-				.ikev2-hero { grid-template-columns: 1fr; }
-				.ikev2-hero-side { flex-direction: row; flex-wrap: wrap; }
-				.ikev2-widget-overview { grid-template-columns: 1fr; }
-				.ikev2-user-card {
-					grid-template-columns: minmax(10rem, .8fr) minmax(16rem, 1.4fr);
-				}
-				.ikev2-user-actions { grid-column: 1 / -1; }
-				.ikev2-destination-editors { grid-template-columns: 1fr; }
-				/* Two fixed pickers plus an endpoint no longer fit one line. */
-				.ikev2-dns-editor-choosable .ikev2-dns-endpoint {
-					grid-template-columns: 1fr 1fr 2.4rem;
-				}
-				.ikev2-dns-editor-choosable .ikev2-dns-endpoint > input[type="text"] {
-					grid-column: 1 / span 2;
-				}
-			}
-			@media (max-width: 600px) {
-				.ikev2-page .cbi-button { white-space: normal; text-align: center; }
-				.ikev2-windows-app { grid-template-columns: auto 1fr; }
-				.ikev2-windows-app > .ikev2-result,
-				.ikev2-windows-app > button { grid-column: 1 / -1; }
-				.ikev2-header, .ikev2-section-head { display: block; }
-				.ikev2-header > *, .ikev2-section-head > * { margin-bottom: .8rem; }
-				.ikev2-card, .ikev2-card.wide { grid-column: 1 / -1; }
-				.ikev2-form-grid { grid-template-columns: 1fr; gap: .4rem; }
-				.ikev2-form-grid-compact { grid-template-columns: 1fr; }
-				.ikev2-form-grid-compact > .ikev2-field-label { padding-top: 0; }
-				.ikev2-form-grid > :nth-child(even) { margin-bottom: .8rem; }
-				.ikev2-two-col { grid-template-columns: 1fr; }
-				.ikev2-dns-endpoint,
-				.ikev2-dns-editor-choosable .ikev2-dns-endpoint {
-					grid-template-columns: minmax(0, 1fr) 2.4rem;
-				}
-				.ikev2-dns-endpoint > select { grid-column: 1 / span 2; }
-				.ikev2-dns-endpoint > input[type="text"] { grid-column: 1; }
-				.ikev2-page .table { display: block; overflow-x: auto; }
-				.ikev2-user-card { grid-template-columns: 1fr; }
-				.ikev2-user-actions { grid-column: auto; justify-content: flex-start; }
-				.ikev2-session { align-items: flex-start; flex-direction: column; }
-				.ikev2-engine-head { align-items: stretch; flex-direction: column; }
-				.ikev2-engine-action { justify-content: flex-start; }
-				.ikev2-engine-action .cbi-button { width: 100%; min-width: 0; }
-			}
-	`;
+	/* ── Responsive ─────────────────────────────────────────── */
+	@media (max-width: 900px) {
+		.ikev2-tunnel-layout { grid-template-columns: 1fr; }
+		.ikev2-tunnel-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.ikev2-tunnel-stat + .ikev2-tunnel-stat { border-top: 0; padding-top: 0; }
+		.ikev2-tunnel-stats > .ikev2-tunnel-stat:nth-child(3) { grid-column: 1 / -1; }
+		.ikev2-session-details { grid-column: 1 / -1; }
+		.ikev2-service-catalog { grid-template-columns: 1fr; }
+		.ikev2-widget-overview { grid-template-columns: 1fr; }
+		.ikev2-destination-editors { grid-template-columns: 1fr; }
+		.ikev2-card { grid-column: span 6; }
+		.ikev2-card.wide { grid-column: 1 / -1; }
+		.ikev2-dns-editor-choosable .ikev2-dns-endpoint {
+			grid-template-columns: 1fr 1fr 36px;
+		}
+		.ikev2-dns-editor-choosable .ikev2-dns-endpoint > input[type="text"] {
+			grid-column: 1 / span 2;
+		}
+	}
+	@media (max-width: 600px) {
+		.ikev2-header,
+		.ikev2-section-head { display: block; }
+		.ikev2-header > *,
+		.ikev2-section-head > * { margin-bottom: var(--ikev2-s3); }
+		.ikev2-tunnel-page .ikev2-section-head { display: flex; }
+		.ikev2-tunnel-page .ikev2-section-head > * { margin-bottom: 0; }
+		.ikev2-connection-fields { grid-template-columns: 1fr; }
+		.ikev2-country-grid { grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); }
+		.ikev2-city-grid { grid-template-columns: 1fr; }
+		.ikev2-tunnel-dns-values { grid-template-columns: 1fr; gap: var(--ikev2-s1); }
+		.ikev2-tunnel-dns-values dd { margin-bottom: var(--ikev2-s2); }
+		.ikev2-card, .ikev2-card.wide, .ikev2-card.third { grid-column: 1 / -1; }
+		.ikev2-form-grid,
+		.ikev2-form-grid-compact,
+		.ikev2-two-col { grid-template-columns: 1fr; gap: var(--ikev2-s2); }
+		.ikev2-form-grid-compact > .ikev2-field-label { padding-top: 0; }
+		.ikev2-dns-endpoint,
+		.ikev2-dns-editor-choosable .ikev2-dns-endpoint {
+			grid-template-columns: minmax(0, 1fr) 36px;
+		}
+		.ikev2-dns-endpoint > select { grid-column: 1 / span 2; }
+		.ikev2-dns-endpoint > input[type="text"] { grid-column: 1; }
+		.ikev2-engine-head { align-items: stretch; flex-direction: column; }
+		.ikev2-engine-action { justify-content: flex-start; }
+		.ikev2-engine-action .cbi-button { width: 100%; }
+		.ikev2-page .cbi-button { white-space: normal; text-align: center; }
+		.ikev2-page .table { display: block; overflow-x: auto; }
+	}
+`;
 
 // The Status Overview include re-renders on every poll. Returning a fresh
-// <style> node each time replaced ~1300 lines of CSS in the live document
+// <style> node each time replaced the entire stylesheet in the live document
 // several times a minute, forcing a full style recalculation and a visible
 // flash. The sheet is static, so it is installed once per document instead.
 // Callers place the result among the children of an E() call. LuCI's E()
@@ -1914,18 +1635,11 @@ function setPill(node, text, tone) {
 function icon(name) {
 	var paths = {
 		key: 'M21 2l-2 2m-7.6 7.6a5 5 0 1 1-7.1-7.1 5 5 0 0 1 7.1 7.1ZM11 11l4 4m0 0 2-2m-2 2-2 2',
-		disconnect: 'M9 12h6m-3-3 3 3-3 3M5 5a9 9 0 1 0 14 0',
 		trash: 'M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 10v6m4-6v6',
-		addUser: 'M15 19a6 6 0 0 0-12 0m6-8a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm9-2v6m-3-3h6',
-		disconnectAll: 'M4 12h10m-3-3 3 3-3 3m7-8a8 8 0 1 1 0 10',
 		sliders: 'M4 7h6m4 0h6M12 5v4M4 12h10m4 0h2M16 10v4M4 17h3m4 0h9M9 15v4',
 		settings: 'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7.4-3.5a7.8 7.8 0 0 0-.1-1l2-1.6-2-3.4-2.5 1a8 8 0 0 0-1.7-1L14.7 3h-4L10 6a8 8 0 0 0-1.7 1L5.8 6 3.8 9.4l2 1.6a7.8 7.8 0 0 0 0 2L3.8 14.6l2 3.4 2.5-1a8 8 0 0 0 1.7 1l.7 3h4l.7-3a8 8 0 0 0 1.7-1l2.5 1 2-3.4-2-1.6a7.8 7.8 0 0 0 .1-1Z',
 		down: 'M12 3v14m-5-5 5 5 5-5M5 21h14',
-		up: 'M12 21V7m-5 5 5-5 5 5M5 3h14',
-		download: 'M12 3v12m-4-4 4 4 4-4M5 21h14',
-		windows: 'M3 5h8v7H3V5Zm10 0h8v7h-8V5ZM3 14h8v7H3v-7Zm10 0h8v7h-8v-7Z',
-		phone: 'M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 3h4m-3 12h2',
-		android: 'M7 9h10v8H7V9Zm2-3-2-2m8 2 2-2M9 12h.01M15 12h.01M5 10v6m14-6v6m-9 1v3m4-3v3'
+		up: 'M12 21V7m-5 5 5-5 5 5M5 3h14'
 	};
 	return E('<svg class="ikev2-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
 		'<path d="' + (paths[name] || paths.key) + '"></path></svg>');
@@ -2387,10 +2101,10 @@ function inputToken() {
 function gate(title, subtitle) {
 	return E('div', { 'class': 'ikev2-page' }, [
 		header(title, subtitle),
-		E('div', { 'class': 'ikev2-empty', 'style': 'padding:2.4rem 1.6rem' }, [
-			E('div', { 'style': 'font-size:1.1rem;font-weight:680;margin-bottom:.4rem' }, [
+		E('div', { 'class': 'ikev2-empty', 'style': 'padding:32px 24px' }, [
+			E('div', { 'style': 'font-size:16px;font-weight:500;margin-bottom:8px' }, [
 				_('Runtime dependencies are not installed') ]),
-			E('p', { 'style': 'margin:0 auto 1.2rem;max-width:34rem' }, [
+			E('p', { 'style': 'margin:0 auto 16px;max-width:540px;color:var(--ikev2-secondary)' }, [
 				_('Install PBR and strongSwan on the Overview page, then this page becomes available.') ]),
 			E('a', { 'class': 'ikev2-quick-link',
 				'href': L.url('admin', 'services', 'ikev2-manager', 'setup') }, [

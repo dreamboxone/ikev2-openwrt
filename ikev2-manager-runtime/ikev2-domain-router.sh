@@ -103,11 +103,11 @@ json_array_file() {
 			gsub(/^[ \t]+|[ \t]+$/, "")
 			if ($0 == "" || substr($0, 1, 1) == "#")
 				next
-				if (!first)
-					printf ","
-				gsub(/\\/, "\\\\")
-				gsub(/\"/, "\\\"")
-				printf "\"%s\"", $0
+			if (!first)
+				printf ","
+			gsub(/\\/, "\\\\")
+			gsub(/"/, "\\\"")
+			printf "\"%s\"", $0
 			first = 0
 		}
 		END { printf "]" }
@@ -115,16 +115,16 @@ json_array_file() {
 }
 
 validate_domain_file() {
-	local file="$1" bytes count
+	local file="$1" bytes
 	bytes="$(wc -c <"$file" | tr -d ' ')"
-	count="$(awk 'NF && $1 !~ /^#/ { count++ } END { print count + 0 }' "$file")"
-	[ "$bytes" -le 8388608 ] && [ "$count" -le 200000 ] || return 1
+	[ "$bytes" -le 8388608 ] || return 1
 	awk '
 		{
 			gsub(/\r/, "")
 			gsub(/^[ \t]+|[ \t]+$/, "")
 			line = tolower($0)
 			if (line == "" || substr(line, 1, 1) == "#") next
+			if (++count > 200000) exit 1
 			if (length(line) > 253 || line !~ /^[a-z0-9._-]+$/ ||
 			    line ~ /^\./ || line ~ /\.$/ || line ~ /\.\./) exit 1
 			labels_count = split(line, labels, ".")
@@ -415,9 +415,14 @@ render_ruleset() {
 	validate_domain_file "$domain_file" ||
 		die 'Active domain list is invalid or exceeds resource limits'
 	mkdir -p "${ruleset_file%/*}"
-	domains="$(json_array_file "$domain_file")"
-	printf '{"version":3,"rules":[{"domain_suffix":%s}]}\n' "$domains" \
-		>"${ruleset_file}.new"
+	if ! {
+		printf '{"version":3,"rules":[{"domain_suffix":' &&
+		json_array_file "$domain_file" &&
+		printf '}]}\n'
+	} >"${ruleset_file}.new"; then
+		rm -f "${ruleset_file}.new"
+		die 'Unable to render domain ruleset'
+	fi
 	chmod 600 "${ruleset_file}.new"
 	mv "${ruleset_file}.new" "$ruleset_file"
 	if [ "$(defaultv domains iran_direct 0)" = 1 ]; then
@@ -425,10 +430,16 @@ render_ruleset() {
 		iran_cidrs="${IKEV2_IRAN_DIR:-/etc/ikev2-manager}/iran-cidrs.txt"
 		[ -s "$iran_domains" ] && [ -f "$iran_cidrs" ] ||
 			die 'Iran direct lists are missing'
-		iran_domain_array="$(json_array_file "$iran_domains")"
-		iran_cidr_array="$(json_array_file "$iran_cidrs")"
-		printf '{"version":3,"rules":[{"domain_suffix":%s,"ip_cidr":%s}]}\n' \
-			"$iran_domain_array" "$iran_cidr_array" >"${iran_ruleset_file}.new"
+		if ! {
+			printf '{"version":3,"rules":[{"domain_suffix":' &&
+			json_array_file "$iran_domains" &&
+			printf ',"ip_cidr":' &&
+			json_array_file "$iran_cidrs" &&
+			printf '}]}\n'
+		} >"${iran_ruleset_file}.new"; then
+			rm -f "${iran_ruleset_file}.new"
+			die 'Unable to render Iran direct ruleset'
+		fi
 		chmod 600 "${iran_ruleset_file}.new"
 		mv "${iran_ruleset_file}.new" "$iran_ruleset_file"
 	fi
